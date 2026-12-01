@@ -2,9 +2,9 @@
 
 Longitudinal EHR, physiological signals, wearables, and temporal clinical records.
 
-**Maintainer:** Evan Su ([GitHub](https://github.com/HACKERALERT))
+**Maintainers:** Evan Su ([GitHub](https://github.com/HACKERALERT)) · Maojia (Jim) Wang ([GitHub](https://github.com/Jimmuji))
 
-**50 entries** · **Last reviewed: 2026-09-30** · [Back to index](README.md)
+**53 entries** · **Last reviewed: 2026-12-01** · [Back to index](README.md)
 
 **Jump to:** [EHR models and patient representations](#ehr-models-and-patient-representations) · [Disease risk, subtyping, and survival](#disease-risk-subtyping-and-survival) · [Cardiac and physiological signals](#cardiac-and-physiological-signals) · [Wearables and continuous sensing](#wearables-and-continuous-sensing) · [Inpatient deterioration and critical care](#inpatient-deterioration-and-critical-care) · [Biological age clocks](#biological-age-clocks)
 
@@ -14,6 +14,9 @@ This catalogue includes reusable representations, temporal prediction models, an
 
 | Date | Model | Venue | Modalities | Model size | Data scale | Training | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 202611 | [RAVEN](#model-raven-202611) | npj Digit. Med. | longitudinal EHR codes | 144M (0.69M–848.8M sweep) | 1.29M NYU patients; 6.7K EHRSHOT external | recurrence-aware next-visit event prediction | zero-shot 2- and 5-year disease onset, external transfer |
+| 202611 | [TWICE](#model-twice-202611) | arXiv (preprint) | ICU EHR | 79.3M | 141.6K patients / 236.9K ICU stays; 10.2K external stays | next-token pretraining; risk read from 50 sampled futures | 19 ICU outcomes, discharge diagnoses, counterfactual treatment simulation |
+| 202610 | [ClinicalGPT](#model-clinicalgpt-202610) | npj Digit. Med. | EHR, clinical text | 7B | 3.2M patients / 41.7M encounters, 7 health systems | workflow-aligned pretraining on Clinical Trajectory Language | order-time medication-safety auditing, 18 longitudinal EHR tasks |
 | 202609 | [Computable patient journeys](#model-computable-patient-journeys-202609) | Nat. Med. | EHR, clinical text | 4B open model; full system — | 100K tuning visits; 31.2K extraction patients | instruction tuning, distillation, verification | temporal patient graphs, GLP-1 treatment trajectories |
 | 202609 | [MoChiFormer / MoChiAgent](#model-mochiformer-mochiagent-202609) | Nat. Med. | maternal and infant EHR | — | 1.46M development; 90.2K external participants | masked reconstruction, multitask adaptation | maternal and infant outcomes, transgenerational risk |
 | 202609 | [ECG-CLIP](#model-ecg-clip-202609) | Lancet Digit. Health | ECG, clinical reports | — | >1.7M ECGs / 542K patients; >800K external ECGs | masked ECG reconstruction, ECG–text contrastive learning | cardiac diagnosis, AF, mortality, CKD, and diabetes risk |
@@ -72,6 +75,64 @@ Click a model to expand its record.
 <a id="ehr-foundation-models"></a>
 
 ### EHR models and patient representations
+
+<a id="model-raven-202611"></a>
+<details>
+<summary><b>RAVEN</b> — zero-shot 2- and 5-year disease onset, external transfer <i>(npj Digit. Med. 2026-11)</i></summary>
+
+**[Scaling recurrence-aware foundation models for clinical records via next-visit prediction](https://doi.org/10.1038/s41746-026-03386-8)**
+
+*npj Digit. Med.* · 2026-11 · Xiang Gao & Narges Razavian · [doi:10.1038/s41746-026-03386-8](https://doi.org/10.1038/s41746-026-03386-8)
+
+| | |
+| --- | --- |
+| **Parameters** | 144M for the main model; the scaling study spans eight configurations from 0.69M to 848.80M. |
+| **Backbone** | Decoder-only transformer over multi-hot visit tokens with visit-level causal attention; 8 layers, 8 heads, hidden size 1,024, maximum sequence length 512, 42,337-token vocabulary. |
+| **Training** | `generative pretraining`<br>Recurrence-Aware next-Visit EveNt prediction: autoregressive generation of the next visit's events, with a decay parameter λ that down-weights repeated events (main model λ = 0.5). No task-specific fine-tuning for the onset evaluation. |
+| **Data / cohorts** | NYU Langone Health inpatient and outpatient records, January 2013 to January 2023: **1,288,242** patients, median 21 visits per patient. External: EHRSHOT (Stanford), **6,739** patients, evaluated without parameter updates under SNOMED-to-ICD-10 and other code mappings. |
+| **Downstream tasks** | `disease onset`, `external transfer`<br>Zero-shot first-onset forecasting of dementia, knee osteoarthritis, pancreatic cancer, prostate cancer, acute MI, CHF, and COPD at 2- and 5-year horizons; EHRSHOT new-diagnosis tasks without parameter updates. |
+| **Modalities** | `diagnoses`, `medications`, `labs`, `demographics` |
+| **Evidence** | Retrospective; internal rolling-window evaluation and external transfer to EHRSHOT. The paper shows that repeated event tokens inflate metrics unless new onsets are separated from recurrences. |
+| **Code / resources** | [RAVEN](https://github.com/xgao0o/RAVEN) (pretrained weights not public) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 7-condition onset, 2 years | macro AUROC | 0.780 | Zero-shot; Multiclass 0.642, SeqLoss 0.662, EGE 0.626, prompted MedGemma 0.659 |
+| 7-condition onset, 5 years | macro AUROC | 0.752 | Zero-shot; a fully fine-tuned BERT is highest on CHF (0.838), knee OA, and COPD |
+| Scaling with model size | 5-year macro AUROC | 0.706 → 0.748 | 0.69M to 2.81M parameters; gains plateau beyond 144M on this fixed cohort |
+
+</details>
+
+<a id="model-clinicalgpt-202610"></a>
+<details>
+<summary><b>ClinicalGPT</b> — order-time medication-safety auditing, 18 longitudinal EHR tasks <i>(npj Digit. Med. 2026-10)</i></summary>
+
+**[An audit-ready EHR foundation model for order-time medication-safety auditing across health systems](https://doi.org/10.1038/s41746-026-03243-8)**
+
+*npj Digit. Med.* · 2026-10 · Shuang Cao & Alexandre Duprey · [doi:10.1038/s41746-026-03243-8](https://doi.org/10.1038/s41746-026-03243-8)
+
+| | |
+| --- | --- |
+| **Parameters** | 7B; a distilled 1.3B variant is reported for deployment profiling. |
+| **Backbone** | Decoder-only transformer with a 32,768-token context over Clinical Trajectory Language (CTL), which encodes time, units, provenance, and observability (for example stale or external values) for each event. |
+| **Training** | `workflow-aligned pretraining`<br>Mixture of objectives: record completion with an observability head, next-order and care-event prediction, time-to-complication modeling, observability-aware denoising, and incremental clinical consistency. |
+| **Data / cohorts** | **7** health systems, **3.2M** patients and **41.7M** encounters: 4 internal systems (2.1M patients) for development and 3 external systems (1.1M) held out. Primary endpoint: **847,000** high-risk medication orders from 312,000 patients. A 12-week silent prospective assessment at one site covered 124,000 orders. |
+| **Downstream tasks** | `medication safety`, `summarization`, `trial eligibility`<br>Order-time auditing of renal dosing and drug–drug interactions; an 18-task benchmark of longitudinal summarization and extraction, trial eligibility, and guideline alignment. |
+| **Modalities** | `EHR`, `labs`, `medications`, `clinical text` |
+| **Evidence** | Retrospective, with a 36-month time split and external-site transfer; single-site silent prospective assessment that did not alter care. No effect on adverse drug events or patient harm was measured. |
+| **Code / resources** | Private during peer review; release planned on acceptance, including a MIMIC-IV replication track. |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Medication-safety auditing | misses per 1,000 eligible orders | 3.2 | With hard constraints; rules only 9.4, strongest LLM comparator (RAG + LLM + rules) 4.8 |
+| Medication-safety auditing | false alerts per 1,000 orders | 33.9 | Rules only 38.7 |
+| 18-task benchmark, time split | macro score | 0.89 → 0.84 | Over 36 months after the training cutoff; per-task LLM comparator 0.81 → 0.69 |
+
+</details>
 
 <a id="model-computable-patient-journeys-202609"></a>
 <details>
@@ -1174,6 +1235,35 @@ Click a model to expand its record.
 </details>
 
 ### Inpatient deterioration and critical care
+
+<a id="model-twice-202611"></a>
+<details>
+<summary><b>TWICE</b> — 19 ICU outcomes and treatment what-ifs from sampled futures <i>(arXiv preprint 2026-11)</i></summary>
+
+**[TWICE: Toward a digital twin of ICU patients with a generative event model for forecasting trajectories and simulating treatment response](https://arxiv.org/abs/2611.27028)**
+
+*arXiv (preprint)* · 2026-11 · Zhuoyang Lyu & Li Zhou · [arXiv:2611.27028](https://arxiv.org/abs/2611.27028)
+
+| | |
+| --- | --- |
+| **Parameters** | 79.3M |
+| **Backbone** | Decoder-only transformer, 12 layers, width 768, SwiGLU, 2,048-token context, 4,986-token vocabulary; ICD-10 and ATC codes split into sub-tokens, numeric values as decile tokens, seven time-gap tokens. |
+| **Training** | `next-token pretraining`<br>Next-token cross-entropy on all tokens. Risks are read off 50 sampled futures per stay with no task-specific training. |
+| **Data / cohorts** | Mass General Brigham ICU stays, 2017–2025: **141,556** patients and **236,906** ICU stays, split by patient 90/5/5 (127,332 training patients, 1.57B training tokens). External, without retraining: **5,245** MIMIC-IV and **5,000** eICU stays. |
+| **Downstream tasks** | `ICU deterioration`, `mortality`, `counterfactual simulation`<br>19 outcomes scored 24 h after ICU admission (mostly 24-h horizons), discharge-diagnosis groups, and treatment what-ifs written into the prompt. |
+| **Modalities** | `ICU EHR`, `vitals`, `labs`, `medications`, `ventilation` |
+| **Evidence** | Preprint (v3, 2026-11-29); retrospective, with external validation. Pre-specified counterfactual controls passed for drug side effects and an inert drug but failed for opposite-acting drugs; a RECOVERY emulation gave RR 0.95 (0.88–1.04) against the trial's 0.64. |
+| **Code / resources** | Code to be released (stated in the paper); MGB data cannot be shared. |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 19 ICU tasks, MGB test | mean AUROC | 0.836 | Best of 144 supervised configurations (LightGBM) 0.834; ECE 0.030 vs 0.012 |
+| 17 tasks, external | mean AUROC | 0.737 / 0.763 | MIMIC-IV / eICU; supervised baseline 0.741 / 0.734 |
+| In-hospital mortality, MGB test | AUROC | 0.885 | Supervised baseline 0.900 |
+
+</details>
 
 <a id="model-ed-foundation-202607"></a>
 <details>
