@@ -4,7 +4,7 @@ CT, MRI, X-ray and fMRI foundation models.
 
 **Maintainer:** @Sumin Kim · [Judy Lyu](https://github.com/judylyu) 
 
-**57 entries** · **Last updated: 202610** · [Back to index](README.md)
+**66 entries** · **Last updated: 202612** · [Back to index](README.md)
 
 ## CT
 
@@ -12,6 +12,10 @@ Click a model to expand its record.
 
 | Date | Model | Venue | Model size | Training data | Pre-training | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- |
+| 202612 | [ULTRA](#model-ultra-202612) | arXiv | 307M (ViT-L enc.) | not stated (CT–report + X-ray–report pairs) | DINOv3, vision-language | classification, retrieval, report generation |
+| 202611 | [FORA](#model-fora-202611) | arXiv | 31B (report writer) | none (305K CT exams) | DINO, iBOT, contrastive, MIL | classification, localization, report generation |
+| 202611 | [VoxForge](#model-voxforge-202611) | arXiv | _not published_ | 235K MRI/CT volumes | self-supervised | segmentation, classification, registration |
+| 202611 | [HoloCT](#model-holoct-202611) | arXiv | 4B / 8B | none (196K CT scans) | vision-language, instruction tuning | segmentation, screening, VQA, report generation |
 | 202610 | [CAPTOR](#model-captor-202610) | arXiv | _not published_ | none (25.5K volume–report pairs) | contrastive, vision-language | classification, prognosis, retrieval |
 | 202609 | [NV-Reason-CT](#model-nv-reason-ct-202609) | arXiv | 4B (LLM) | none (85.9K CT–report cases) | vision-language, SFT, RL | classification, report generation, VQA |
 | 202609 | [nnFoundation](#model-nnfoundation-202609) | arXiv | 102M (CNN) | 2.1M volumes | MAE | segmentation, classification, report generation +2 |
@@ -19,6 +23,9 @@ Click a model to expand its record.
 | 202608 | [LiON](#model-lion-202608) | Nat. Med. | _n/a_ | 6.4K patients | _n/a_ | classification, segmentation |
 | 202607 | [OrganLens](#model-organlens-202607) | arXiv | _not published_ | not stated (organ-conditioned CT) | self-supervised | classification, retrieval, prognosis |
 | 202607 | [NeuroVFM](#model-neurovfm-202607) | Nat. Med. | 85.8M | 5.24M volumes | JEPA | classification, report generation, retrieval +2 |
+| 202606 | [Jolia](#model-jolia-202606) | arXiv | _not published_ | none (74.4K CT–report pairs) | contrastive, vision-language | classification, report generation, retrieval |
+| 202606 | [RadGrounder](#model-radgrounder-202606) | arXiv | _not published_ | none (1.2M 2D image–text pairs) | vision-language, grounding | report generation, VQA, detection, segmentation |
+| 202606 | [CoralBay](#model-coralbay-202606) | arXiv | _not published_ | 11K CT volumes | DINO, self-distillation | classification, segmentation |
 | 202606 | [TAMP](#model-tamp-202606) | Nat. Commun. | _not published_ | none (10.8M simulated CT images) | self-supervised | enhancement |
 | 202605 | [FlexiCT](#model-flexict-202605) | arXiv | _not published_ | 266K volumes | agglomerative, DINOv3, contrastive | segmentation, classification, registration +1 |
 | 202605 | [PET/CT-FM](#model-pet-ct-fm-202605) | arXiv | 74.6M (SwinUNETR-B) | 4.8K PET/CT volumes | MAE | segmentation |
@@ -48,6 +55,87 @@ Click a model to expand its record.
 | 202503 | [FratMAE](#model-fratmae-202503) | arXiv | 86M (ViT-B) | 1.3K PET/CT volumes | MAE | segmentation, classification |
 | 202501 | [CT-FM](#model-ct-fm-202501) | arXiv | 77.8M | 148K CT volumes | SimCLR | segmentation, triage, retrieval |
 | 202501 | [3DINO](#model-3dino-202501) | arXiv | 307M (ViT-L) | ~100K volumes | 3DINO, self-supervised | classification, segmentation |
+
+<a id="model-ultra-202612"></a>
+<details>
+<summary><b>ULTRA</b> — ULTRA: a unified lifted transformer for 3D CT vision-language pretraining with 2D X-rays <i>(arXiv 202612)</i></summary>
+
+**[ULTRA: A Unified Lifted Transformer for 3D CT Vision-Language Pretraining with 2D X-rays](https://arxiv.org/abs/2612.00288)**
+
+*arXiv* · 202612 · [arXiv:2612.00288](https://arxiv.org/abs/2612.00288)
+
+| | |
+| --- | --- |
+| **Parameters** | 307M (ViT-L encoder) |
+| **Parameter note** | The count refers to the DINOv3 ViT-L vision encoder before the lightweight PlaneCycle and LoRA adaptations; the text encoder is separate. |
+| **Backbone** | DINOv3 ViT-L with PlaneCycle lifting and LoRA |
+| **Pre-training** | `DINOv3`, `vision-language`<br>Joint CT–report and X-ray–report contrastive pretraining through a shared encoder, with cyclic plane transformations connecting 2D and 3D representations. |
+| **Training data** | Paired CT–report and chest X-ray–report corpora; the aggregate number of training studies is not stated in the abstract. |
+| **Downstream tasks** | `classification`, `retrieval`, `report generation`<br>Cross-modal retrieval, abnormality classification and radiology report generation for CT and chest X-ray. |
+| **Modalities** | `CT`, `X-ray`, `text` |
+
+</details>
+
+<a id="model-fora-202611"></a>
+<details>
+<summary><b>FORA</b> — Reliable and grounded reporting of any computed tomography scan with FORA <i>(arXiv 202611)</i></summary>
+
+**[Reliable and grounded reporting of any computed tomography scan with FORA](https://arxiv.org/abs/2611.32823)**
+
+*arXiv* · 202611 · [arXiv:2611.32823](https://arxiv.org/abs/2611.32823)
+
+| | |
+| --- | --- |
+| **Parameters** | 31B (report writer) |
+| **Parameter note** | 31B refers to the Gemma-4 report writer adapted with LoRA. The separate 3D ViT-L visual encoder is not included in this count. |
+| **Backbone** | 3D ViT-L visual encoder and Gemma-4-31B report writer |
+| **Pre-training** | `DINO`, `iBOT`, `KoLeo`, `contrastive`, `MIL`<br>Self-supervised volumetric representation learning followed by report alignment and concept-level multiple-instance learning. |
+| **Training data** | Routine CT across 28 acquisition protocols<br>**304,962** examinations |
+| **Downstream tasks** | `classification`, `localization`, `report generation`<br>Recognition and localization of 1,028 clinical concepts and grounded whole-report generation across diverse CT protocols. |
+| **Modalities** | `CT`, `text` |
+| **Code** | [github.com/forithmus/FORA](https://github.com/forithmus/FORA) |
+
+</details>
+
+<a id="model-voxforge-202611"></a>
+<details>
+<summary><b>VoxForge</b> — VoxForge: a unified foundation model for dense 3D features across MRI, CT and PET <i>(arXiv 202611)</i></summary>
+
+**[VoxForge: A Unified Foundation Model for Dense 3D Features Across MRI, CT and PET](https://arxiv.org/abs/2611.25309)**
+
+*arXiv* · 202611 · [arXiv:2611.25309](https://arxiv.org/abs/2611.25309)
+
+| | |
+| --- | --- |
+| **Backbone** | Unified three-dimensional dense-feature encoder |
+| **Pre-training** | `self-supervised`<br>Modality-agnostic volumetric representation learning from publicly licensed MRI and CT, evaluated with frozen features. |
+| **Training data** | Publicly licensed MRI and CT<br>Approximately **235,000** volumes from approximately **71,000** subjects; no PET was used for pretraining. |
+| **Downstream tasks** | `segmentation`, `classification`, `registration`<br>Frozen-feature transfer across MRI, CT and zero-shot cross-modality transfer to PET. |
+| **Modalities** | `MRI`, `CT`, `PET` |
+
+</details>
+
+<a id="model-holoct-202611"></a>
+<details>
+<summary><b>HoloCT</b> — A 3D foundation model unifying CT interpretation and segmentation <i>(arXiv 202611)</i></summary>
+
+**[A 3D Foundation Model Unifying CT Interpretation and Segmentation](https://arxiv.org/abs/2611.06471)**
+
+*arXiv* · 202611 · [arXiv:2611.06471](https://arxiv.org/abs/2611.06471)
+
+| | |
+| --- | --- |
+| **Parameters** | 4B / 8B |
+| **Parameter note** | HoloCT is released in 4B- and 8B-parameter variants. |
+| **Backbone** | Native 3D visual encoder with a multimodal large language model |
+| **Pre-training** | `vision-language`, `instruction tuning`<br>Joint instruction learning from volumetric CT, radiology dialogue and dense segmentation supervision. |
+| **Training data** | **195,921** CT scans · **6,200,000** instruction dialogues · **2,800,000** CT–mask pairs |
+| **Downstream tasks** | `segmentation`, `screening`, `VQA`, `report generation`<br>Universal segmentation, lesion screening, volumetric visual question answering and report generation. |
+| **Modalities** | `CT`, `text` |
+| **Code** | [github.com/alibaba-damo-academy/HoloCT](https://github.com/alibaba-damo-academy/HoloCT) |
+| **Weights** | [huggingface.co/Alibaba-DAMO-Academy/HoloCT-4B](https://huggingface.co/Alibaba-DAMO-Academy/HoloCT-4B) · [HoloCT-8B](https://huggingface.co/Alibaba-DAMO-Academy/HoloCT-8B) |
+
+</details>
 
 <a id="model-captor-202610"></a>
 <details>
@@ -188,6 +276,60 @@ Click a model to expand its record.
 | **Downstream tasks** | `classification`, `report generation`, `retrieval`, `triage`, `registration`<br>Generalist health-system neuroimaging. |
 | **Modalities** | `CT`, `MRI` |
 | **Code** | [github.com/MLNeurosurg/neurovfm](https://github.com/MLNeurosurg/neurovfm) |
+
+</details>
+
+<a id="model-jolia-202606"></a>
+<details>
+<summary><b>Jolia</b> — Jolia: concept-level vision-language alignment for 3D CT contrastive learning <i>(arXiv 202606)</i></summary>
+
+**[Jolia: Concept-Level Vision-Language Alignment for 3D CT Contrastive Learning](https://arxiv.org/abs/2606.24570)**
+
+*arXiv* · 202606 · [arXiv:2606.24570](https://arxiv.org/abs/2606.24570)
+
+| | |
+| --- | --- |
+| **Backbone** | Atlas 3D image encoder with Clinical Longformer text encoding and concept queries |
+| **Pre-training** | `contrastive`, `vision-language`<br>ConQuer augments global CLIP alignment with 102 anatomy-specific image–report contrastive objectives learned without masks or spatial labels. |
+| **Training data** | CT-RATE, INSPECT and Merlin-Abd-CT chest and abdominal CT<br>**74,434** volume–report pairs |
+| **Downstream tasks** | `classification`, `report generation`, `retrieval`<br>Finding classification, cross-center transfer, radiology report generation and image–text retrieval. |
+| **Modalities** | `CT`, `text` |
+
+</details>
+
+<a id="model-radgrounder-202606"></a>
+<details>
+<summary><b>RadGrounder</b> — Scalable training of spatially grounded 2D vision-language models for radiology <i>(arXiv 202606)</i></summary>
+
+**[Scalable Training of Spatially Grounded 2D Vision-Language Models for Radiology](https://arxiv.org/abs/2606.20477)**
+
+*arXiv* · 202606 · [arXiv:2606.20477](https://arxiv.org/abs/2606.20477)
+
+| | |
+| --- | --- |
+| **Backbone** | Two-dimensional radiology vision-language model with detection and segmentation outputs |
+| **Pre-training** | `vision-language`, `grounding`<br>Joint report, question-answering and spatial-grounding supervision automatically curated from clinical data. |
+| **Training data** | RefRad2D bilingual German/English CT and MRI corpus<br>**1,200,000** two-dimensional image–text pairs |
+| **Downstream tasks** | `report generation`, `VQA`, `detection`, `segmentation`<br>Radiology reporting, open-ended visual question answering and spatial grounding with boxes or masks. |
+| **Modalities** | `CT`, `MRI`, `text` |
+
+</details>
+
+<a id="model-coralbay-202606"></a>
+<details>
+<summary><b>CoralBay</b> — CoralBay: a self-supervised CT foundation model <i>(arXiv 202606)</i></summary>
+
+**[CoralBay: A Self-Supervised CT Foundation Model](https://arxiv.org/abs/2606.03888)**
+
+*arXiv* · 202606 · [arXiv:2606.03888](https://arxiv.org/abs/2606.03888)
+
+| | |
+| --- | --- |
+| **Backbone** | Hierarchical 3D Swin encoder |
+| **Pre-training** | `DINO`, `self-distillation`<br>Three-dimensional local-to-global self-distillation over concatenated multi-scale features with CT-specific augmentation and random Hounsfield-unit windowing. |
+| **Training data** | Multi-anatomy CT<br>**11,000** volumes |
+| **Downstream tasks** | `classification`, `segmentation`<br>Scan-level classification and organ or lesion segmentation across 11 datasets. |
+| **Modalities** | `CT` |
 
 </details>
 
@@ -781,11 +923,13 @@ Click a model to expand its record. Cross-modality models link to details under 
 
 | Date | Model | Venue | Model size | Training data | Pre-training | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- |
+| 202611 | [VoxForge](#model-voxforge-202611) | arXiv | _not published_ | 235K MRI/CT volumes | self-supervised | segmentation, classification, registration |
 | 202610 | [A4-MR](#model-a4-mr-202610) | arXiv | _not published_ | 50K MRI studies | vision-language | classification, segmentation, localization |
 | 202609 | [nnFoundation](#model-nnfoundation-202609) | arXiv | 102M (CNN) | 2.1M volumes | MAE | segmentation, classification, report generation +2 |
 | 202608 | [MRICombo](#model-mricombo-202608) | Nat. Commun. | 118.2M | 7.4K MRI sequences | supervised, MFR | segmentation, classification |
 | 202607 | [NeuroVFM](#model-neurovfm-202607) | Nat. Med. | 85.8M | 5.24M volumes | JEPA | classification, report generation, retrieval +2 |
 | 202607 | [MARS](#model-mars-202607) | Nat. Biomed. Eng. | _not published_ | 336K volumes | MAE, contrastive learning | classification, segmentation, registration +2 |
+| 202606 | [RadGrounder](#model-radgrounder-202606) | arXiv | _not published_ | none (1.2M 2D image–text pairs) | vision-language, grounding | report generation, VQA, detection, segmentation |
 | 202605 | [MultitaskCognition](#model-multitaskcognition-202605) | Nat. Aging | _n/a_ | not stated (~3K studies) | supervised, transfer learning | classification, segmentation, regression +1 |
 | 202604 | [Decipher-MR](#model-decipher-mr-202604) | npj Digit. Med. | 86M (ViT-B) | 203K MRI series | DINOv2, vision-language | classification, segmentation, retrieval +2 |
 | 202604 | [Curia-2](#model-curia-2-202604) | arXiv | 86M (ViT-B) | none (228M DICOM slices) | DINOv2 | classification, detection, regression |
@@ -1122,6 +1266,9 @@ Click a model to expand its record. Cross-modality models link to details under 
 
 | Date | Model | Venue | Model size | Training data | Pre-training | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- |
+| 202612 | [SmartX](#model-smartx-202612) | arXiv | 305.9M | none (2.7M image–report pairs) | contrastive, vision-language | classification, detection, report generation, retrieval |
+| 202612 | [ULTRA](#model-ultra-202612) | arXiv | 307M (ViT-L enc.) | not stated (CT–report + X-ray–report pairs) | DINOv3, vision-language | classification, retrieval, report generation |
+| 202607 | [CXR-AI](#model-cxr-ai-202607) | npj Digit. Med. | _not published_ | none (1.00M image–report pairs) | contrastive, vision-language | classification, disease profiling |
 | 202607 | [CLEAR](#model-clear-202607) | Nat. Biomed. Eng. | 86M (ViT-B) | none (0.87M image–report pairs) | contrastive, vision-language | classification |
 | 202606 | [SKELEX](#model-skelex-202606) | npj Digit. Med. | 307M (ViT-L) | 1.30M radiographs | MAE | classification, localization |
 | 202605 | [MultiMedVision](#model-multimedvision-202605) | arXiv | _not published_ | none (CXR + CT-RATE) | self-supervised | classification |
@@ -1129,6 +1276,46 @@ Click a model to expand its record. Cross-modality models link to details under 
 | 202601 | [AFLoc](#model-afloc-202601) | Nat. Biomed. Eng. | _not published_ | none (MIMIC-CXR image–text) | CLIP | localization, classification |
 | 202508 | [RadFM](#model-radfm-202508) | Nat. Commun. | 14B | none (16M 2D/3D image–text) | vision-language | classification, VQA, report generation |
 | 202506 | [CheXFound](#model-chexfound-202506) | IEEE TMI | 307M (ViT-L) | 987.7K radiographs | DINOv2 | classification, regression, segmentation |
+
+<a id="model-smartx-202612"></a>
+<details>
+<summary><b>SmartX</b> — SmartX: an open vision-language foundation model for real-world multi-anatomy X-ray interpretation <i>(arXiv 202612)</i></summary>
+
+**[SmartX: An Open Vision-Language Foundation Model for Real-World Multi-Anatomy X-ray Interpretation](https://arxiv.org/abs/2612.03177)**
+
+*arXiv* · 202612 · [arXiv:2612.03177](https://arxiv.org/abs/2612.03177)
+
+| | |
+| --- | --- |
+| **Parameters** | 305.9M |
+| **Parameter note** | Full dual encoder: 195.2M-parameter Swin-L image encoder plus 109.5M-parameter PubMedBERT text encoder and projection layers. |
+| **Backbone** | Swin-L image encoder and PubMedBERT text encoder |
+| **Pre-training** | `contrastive`, `vision-language`<br>Large-scale image–report alignment across heterogeneous clinical X-rays from ten anatomical regions. |
+| **Training data** | Multi-anatomy radiograph–report corpus<br>**2,700,000** pairs covering **10** anatomical regions |
+| **Downstream tasks** | `classification`, `detection`, `report generation`, `retrieval`<br>Evaluated on 78 tasks spanning recognition, localization, reporting and cross-modal retrieval. |
+| **Modalities** | `X-ray`, `text` |
+| **Availability** | Code and weights are promised upon formal publication but were not public at the arXiv release. |
+
+</details>
+
+<a id="model-cxr-ai-202607"></a>
+<details>
+<summary><b>CXR-AI</b> — Transparent chest radiograph foundation model enables explainable human disease profiling <i>(npj Digit. Med. 202607)</i></summary>
+
+**[Transparent chest radiograph foundation model enables explainable human disease profiling](https://www.nature.com/articles/s41746-026-02990-y)**
+
+*npj Digit. Med.* · 202607 · [doi:10.1038/s41746-026-02990-y](https://doi.org/10.1038/s41746-026-02990-y)
+
+| | |
+| --- | --- |
+| **Backbone** | ViT-B/32 image encoder and 12-layer transformer text encoder |
+| **Pre-training** | `contrastive`, `vision-language`<br>Image–report representation learning followed by transparent disease-profile association analysis. |
+| **Training data** | Chest radiograph–report pairs<br>**1,004,314** pairs |
+| **Downstream tasks** | `classification`, `disease profiling`<br>Prediction and explainable phenome-wide analysis of 1,074 disease phecodes. |
+| **Modalities** | `X-ray`, `text` |
+| **Code** | [github.com/oo800217/CXR_PheWAS](https://github.com/oo800217/CXR_PheWAS) |
+
+</details>
 
 <a id="model-clear-202607"></a>
 <details>
