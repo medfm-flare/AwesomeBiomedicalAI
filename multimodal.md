@@ -4,7 +4,7 @@ Cross-modal health models without a single dominant biomedical domain.
 
 **Maintainer:** @Yeonwoo Seo ([Homepage](https://yws0322.github.io/) / [LinkedIn](https://www.linkedin.com/in/yeonwoo-seo-8950372bb/) / [GitHub](https://github.com/yws0322))
 
-**29 entries** · **Last updated: 202611** · [Back to index](README.md)
+**38 entries** · **Last updated: 202612** · [Back to index](README.md)
 
 ## Paper overview
 
@@ -12,6 +12,15 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 
 | Date | Model | Venue | Model Size | Modalities | Pre-training | Downstream Tasks |
 | --- | --- | --- | --- | --- | --- | --- |
+| 202612 | [Ontology-Guided Chest CT FM](#model-ontology-chest-ct-fm-202612) | arXiv | — | 3D chest CT + radiology report text | vision-language contrastive, LoRA on frozen encoders | zero-shot finding detection, clinical characterization +1 |
+| 202611 | [VirTues-M2](#model-virtues-m2-202611) | arXiv | ~322M | H&E histopathology + multiplex spatial proteomics (+ protein sequence) | self-supervised, multimodal iBOT + DINO | tissue phenotyping, panoptic cell segmentation +3 |
+| 202611 | [STAT](#model-stat-202611) | arXiv | 0.65M trained (frozen encoders) | 3D CT + radiology report text | frozen encoders, supervised linear head on report-derived weak labels | zero-shot finding classification, localization |
+| 202611 | [Sage-Med](#model-sage-med-202611) | arXiv | 35B (3B activated) | Medical images + text | continual pretraining, mid-training, staged SFT, adaptive RL | medical VQA, report generation +2 |
+| 202611 | [BioLoom](#model-bioloom-202611) | arXiv | 454M | Biomedical figure images + captions/text | contrastive image-text, structure-aware relation loss | zero-shot classification, image-text retrieval +1 |
+| 202611 | [DIINN](#model-diinn-202611) | npj Digit. Med. | — | Preoperative CT + H&E whole-slide images | end-to-end supervised (ResNet50 tile features, ViT on CT, late fusion) | disease-free survival prediction, risk stratification +2 |
+| 202611 | [Multimodal MoE Asthma Biomarker](#model-asthma-moe-202611) | npj Digit. Med. | 362,679 trained (frozen encoders) | Voice (sustained vowel + reading passage) + clinical/demographic variables | frozen encoders (BYOL-A, Whisper), supervised mixture-of-experts | self-reported asthma identification |
+| 202611 | [THREADS](#model-threads-202611) | Nat. Cancer | 11.3M slide encoder (+ frozen CONCHv1.5 ViT-L) | H&E WSI + bulk RNA-seq + targeted DNA panel | multimodal contrastive, slide–molecular InfoNCE | subtyping, mutation prediction +4 |
+| 202611 | [MyoECG](#model-myoecg-202611) | arXiv | — | 12-lead ECG + cardiac MRI (CMR used in pretraining only) | cross-modal teacher-student alignment, CMR-phenotype guided | cardiomyopathy detection, subtype classification +1 |
 | 202610 | [MedVTok](#model-medvtok-202610) | arXiv | Not disclosed | 2D images + 3D volumes across 9 medical imaging modalities | slice differential regularization + multi-expert representation alignment | classification, retrieval, segmentation, synthesis, VQA, report generation |
 | 202610 | [EchoChat](#model-echochat-202610) | arXiv | Not disclosed | Echocardiography video + text (reports/instructions) | instruction tuning with chain-of-thought visual grounding | condition recognition, quantification, report co-generation |
 | 202610 | [MedGemma](#model-medgemma-202610) | Nat. Med. | 4B / 27B (+ ~400M vision encoder) | Chest X-ray, dermatology, histopathology, retinal, CT, MRI, ultrasound + medical text | continued pretraining then post-training on medical tasks | image classification, VQA, report generation, agentic reasoning +1 |
@@ -20,19 +29,19 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 | 202609 | [NV-Reason-CT](#model-nv-reason-ct-202609) | arXiv | ~4B+ (Qwen3.5-4B LLM plus vision encoder, total not disclosed) | Volumetric 3D CT + radiology report text | supervised fine-tuning then GRPO reinforcement learning | abnormality classification, report generation, Q&A, reasoning dialogue |
 | 202609 | [WILSON](#model-wilson-202609) | arXiv | ~133.7M | Histopathology (composite whole-slide images) + pathology report text | vision-language alignment against report text | diagnostic classification, subtyping, TIL grading, text retrieval |
 | 202608 | [oFM](#model-ofm-202608) | arXiv | 421M trained + 5.1B frozen (PRISM2) | EHR/clinical text + DNA + RNA + H&E pathology | three-stage: TSDAE reconstruction, masked/JEPA-style trajectory prediction | prognostic prediction, treatment-benefit ranking +1 |
-| 202608 | [VirTues](#model-virtues-202608) | Nature | — | Multiplex spatial proteomics + protein sequence | self-supervised, masked autoencoding | reconstruction, cell typing, niche annotation, biomarker discovery +1 |
+| 202608 | [VirTues](#model-virtues-202608) | Nature | ~43.4M | Multiplex spatial proteomics + protein sequence | self-supervised, masked autoencoding | reconstruction, cell typing, niche annotation, biomarker discovery +1 |
 | 202607 | [PRISM2](#model-prism2-202607) | Nat. Med. | 4.6B | Histopathology + clinical text | contrastive, next-token prediction | detection, subtyping, grading +4 |
 | 202607 | [RisQ](#model-risq-202607) | medRxiv | — | EHR/diagnoses + labs + lifestyle + genetics | N/A (supervised, no separate pretraining) | zero-shot disease risk prediction |
 | 202607 | [DeepComp](#model-deepcomp-202607) | Ann. Oncol. | — | Preoperative CT (tumor + peritumoral + body composition) + clinical variables | frozen foundation-model embeddings, supervised tabular fusion | complication prediction, survival prediction |
 | 202605 | [Breast Cancer Prognostication AI](#model-breast-cancer-prognostication-202605) | Nat. Commun. | — | H&E histopathology images + structured clinical variables | self-supervised (pathology encoder), supervised prognosis fusion | recurrence/death prediction |
 | 202604 | [APOLLO](#model-apollo-202604) | arXiv | — | EHR (diagnoses, meds, labs, notes) + pathology images | masked modeling | patient retrieval, disease onset, progression +3 |
-| 202602 | [MAOSS](#model-maoss-202602) | Nat. Commun. | — | Non-contrast CT + demographics + labs | — | steatosis grading, fibrosis detection, cirrhosis risk |
+| 202602 | [MAOSS](#model-maoss-202602) | Nat. Commun. | — | Non-contrast CT + CT biomarkers + demographics + labs | supervised two-stage, ordinal regression + curated distillation | steatosis grading, fibrosis detection, cirrhosis risk |
 | 202601 | [Emu3](#model-emu3-202601) | Nature | 8.49B | Text + image + video | next-token prediction, autoregressive | image gen, video gen, vision-language understanding |
-| 202512 | [GigaTIME](#model-gigatime-202512) | Cell | — | H&E histopathology → multiplex immunofluorescence | supervised, cross-modal translation | H&E-to-mIF translation, biomarker discovery, stratification |
+| 202512 | [GigaTIME](#model-gigatime-202512) | Cell | ~9M | H&E histopathology → multiplex immunofluorescence | supervised, cross-modal translation | H&E-to-mIF translation, biomarker discovery, stratification |
 | 202512 | [SurvPGC](#model-survpgc-202512) | npj Digit. Med. | — | Histopathology + transcriptomics + clinical text | frozen foundation encoders, supervised fusion | pan-cancer survival prediction |
 | 202512 | [PathGen](#model-pathgen-202512) | Nat. Commun. | — | Histopathology to gene-expression generation | diffusion-based generative, conditioned on WSI embeddings | grading, subtyping, survival prediction |
 | 202511 | [GlioSurv](#model-gliosurv-202511) | npj Digit. Med. | — | Multiparametric MRI + clinical + molecular markers | self-supervised (imaging), frozen (clinical) | survival prediction, risk stratification |
-| 202510 | [MRI-PTPCa](#model-mri-ptpca-202510) | Nat. Cancer | — | Multiparametric MRI + histopathology | contrastive | diagnosis, Gleason grading |
+| 202510 | [MRI-PTPCa](#model-mri-ptpca-202510) | Nat. Cancer | — | Multiparametric MRI (input) + pathology labels | self-supervised contrastive (BYOL), multi-level supervised | PCa diagnosis, CSPCa diagnosis +1 |
 | 202509 | [PROGPath](#model-progpath-202509) | Signal Transduct. Target. Ther. | — | Histopathology + clinical variables | self-supervised (patch encoder), weakly supervised (fusion) | pan-cancer survival prediction |
 | 202508 | [AD Biomarker Fusion](#model-ad-biomarker-fusion-202508) | Nat. Commun. | — | Demographics + history + biomarkers + structural MRI | supervised, two-stage | amyloid/tau PET-status classification |
 | 202507 | [LUCID](#model-lucid-202507) | Cell Rep. Med. | ~632M | CT + chief complaints (text) + labs + demographics | supervised, two-stage | EGFR mutation prediction, survival prediction |
@@ -45,6 +54,293 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 ## Details
 
 Click a model to expand its record.
+
+<a id="model-ontology-chest-ct-fm-202612"></a>
+<details>
+<summary><b>Ontology-Guided Chest CT FM</b> — An Ontology-Guided Chest CT Foundation Model with Large-Scale Radiology Report Supervision <i>(arXiv 202612)</i></summary>
+
+**[An Ontology-Guided Chest CT Foundation Model with Large-Scale Radiology Report Supervision](https://arxiv.org/abs/2612.07933)**
+
+*arXiv* · 202612 · Han Liu & Dorin Comaniciu (Siemens Healthineers) · [arXiv:2612.07933](https://arxiv.org/abs/2612.07933)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed (about 2.4M trainable vision LoRA parameters on a frozen ViT-B backbone; the paper does not give a model name and calls its model "Ours") |
+| **Backbone** | V-JEPA 2.1 ViT-B video encoder adapted to CT with LoRA (backbone frozen, 768-d pooled feature) and a frozen CXR-BERT text encoder with trainable LoRA and projection layers |
+| **Pre-training** | vision-language contrastive, LoRA on frozen encoders<br>A compositional clinical ontology, built by an LLM-based ontology agent from report observations plus clinical guidelines, supplies shared targets. Image features are jointly aligned with reports, anatomy, findings and attributes using report-level InfoNCE, finding-level presence, attribute-level categorical/ordinal, and anatomy-level patch cross-entropy + Dice losses. |
+| **Training data** | Five internal collections plus the public CT-RATE<br>**~250K** CT images · **81,072** patients · **1.7M** findings · **1.8M** attributes · **12.7M** anatomical structures |
+| **Downstream tasks** | zero-shot finding detection, clinical characterization, frozen-encoder probing<br>Three in-house benchmarks (~41K CT images, lung cancer screening and diagnostic cohorts, multiple institutions) plus frozen-encoder probing on public CT-RATE; qualitative finding localization. |
+| **Modalities** | 3D chest CT + radiology report text |
+| **Code** | — (no public release or release statement found) |
+| **Weights** | — |
+| **License** | — |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| In-house lung cancer screening, radiologist-labelled (32 findings) | zero-shot AUC | 0.853 | vs. 0.726 for NV-Reason-CT (next best); paired gain 0.126 (95% CI 0.102–0.157); sensitivity 0.387, precision 0.462 |
+| In-house lung cancer screening, report-parsed (89 findings) | zero-shot AUC | 0.895 | vs. 0.725 for NV-Reason-CT |
+| In-house diagnostic CT, report-parsed (93 findings) | zero-shot AUC | 0.928 | vs. 0.795 for NV-Reason-CT |
+| Clinical attribute characterization (LCS / diagnostic) | mean categorical AUC | 0.726 / 0.741 | vs. 0.606 / 0.617 for NV-Reason-CT |
+| CT-RATE (frozen-encoder probing) | mean AUC | 0.882 | vs. 0.871 for FlexiCT and for NV-Reason-CT native VQA |
+| Cholecystectomy detection | AUC | 0.993 | vs. 0.815 for RADAR+ |
+
+</details>
+
+<a id="model-virtues-m2-202611"></a>
+<details>
+<summary><b>VirTues-M2</b> — A multimodal foundation model for tissue proteomics and morphology in cancer <i>(arXiv 202611)</i></summary>
+
+**[A multimodal foundation model for tissue proteomics and morphology in cancer](https://arxiv.org/abs/2611.31451)**
+
+*arXiv* · 202611 · Benedikt von Querfurth & Charlotte Bunne · [arXiv:2611.31451](https://arxiv.org/abs/2611.31451)
+
+| | |
+| --- | --- |
+| **Parameters** | ~322M (321,585,408 in the released ViT-L backbone weights per Hugging Face; the paper gives no total) |
+| **Backbone** | Single-encoder, early-fusion vision transformer initialized from Hibou-L (an H&E foundation model); modality-specific patch tokenizers, with marker identity injected via ESM-2 protein sequence embeddings; a CellViT/InstanSeg-style decoder for segmentation |
+| **Pre-training** | self-supervised, multimodal iBOT + DINO<br>Two-scale DINOv2-style pretraining: patch-level multimodal iBOT (masked-patch prediction) and crop-level multimodal DINO (self-distillation across views and modalities), plus a KDE objective on global embeddings and modality dropout for robustness to missing modalities. Global batch size 1,664 on 64 GH200 GPUs. |
+| **Training data** | Open multiplex spatial proteomics collection with partially paired H&E images, including a newly collected University Hospital Zurich cohort; 13+ primary cancer types<br>**5,849** patients · **37** cohorts · **17,275** multiplex tissues · **2,948** paired H&E samples · **~933K** multiplex crops · **~212K** H&E crops (+3M unpaired H&E crops) |
+| **Downstream tasks** | tissue phenotyping, panoptic cell segmentation, virtual staining, biomarker discovery, adaptive marker panel selection<br>Also survival stratification in NSCLC (1,053-patient discovery cohort with a 316-patient held-out test, external cohort n=39) and RL-based minimal marker-set design. |
+| **Modalities** | H&E histopathology, multiplex spatial proteomics (PhenoCycler, Orion, IMC, MIBI; 314 markers), protein sequence (marker identity) |
+| **Code** | [github.com/bunnelab/virtues-m2](https://github.com/bunnelab/virtues-m2) |
+| **Weights** | [huggingface.co/bunnelab/virtues-m2](https://huggingface.co/bunnelab/virtues-m2) (`v2` branch: backbone, multimodal segmentation and virtual-staining heads) |
+| **License** | MIT (code) / CC-BY-NC-4.0 (weights) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| NSCLC overall survival, held-out test (n=316), multiplex + H&E | C-index / HR (tertiles) | 0.646 / 3.09 | p=5.1e-10; multiplex-only 0.634 / 2.55, H&E-only 0.642 / 2.96; baselines: demographic 0.577, diagnostic 0.605, immune ratio 0.570 |
+| NSCLC overall survival, external cohort (n=39, median split) | HR / C-index | 3.02 / 0.645 (multiplex) | p=0.029; multimodal 2.87 / 0.636 (p=0.039); original T-cell and immune ratios not significant (p=0.91 / 0.42) |
+| CRC tissue classification (H&E) | macro-F1 | 0.79 | vs. 0.75 for UNI2-H; ranked first across 9 H&E benchmarks |
+| NSCLC grading | — | multimodal beats H&E-only, multiplex-only and late fusion | p=3.4e-4, 5.0e-4 and 0.027 |
+| Panoptic cell segmentation | F1 at IoU 0.5 | 0.650 | multimodal input |
+
+</details>
+
+<a id="model-stat-202611"></a>
+<details>
+<summary><b>STAT</b> — Clinical Reports Are Not Image Captions <i>(arXiv 202611)</i></summary>
+
+**[Clinical Reports Are Not Image Captions](https://arxiv.org/abs/2611.36039)**
+
+*arXiv* · 202611 · Ömer Faruk Durugöl & Bernhard Kainz · [arXiv:2611.36039](https://arxiv.org/abs/2611.36039)
+
+| | |
+| --- | --- |
+| **Parameters** | 0.65M trained; frozen encoders: 0.14B image encoder (FlexiCT-2D) and Qwen3-Embedding-8B text encoder |
+| **Backbone** | Frozen FlexiCT-2D (DINOv3-style ViT, axial slices, 16-pixel patches) and frozen Qwen3-Embedding-8B, joined by linear projections with LayerNorm (d=128) and log-sum-exp pooling over patch tokens; an open-weight LLM (Qwen3-30B-A3B) compiles report sentences into typed findings |
+| **Pre-training** | frozen encoders, supervised linear head on report-derived weak labels<br>Each finding is supervised with its status (present, absent, uncertain) and stated location against the scan's patch tokens using a weighted sigmoid loss; only the linear head is trained. The image encoder was further trained on 266,227 report-free CT volumes from 56 public datasets. |
+| **Training data** | CT-RATE (chest) and Merlin (abdominal)<br>**45,850** chest CT volumes (23,469 scans) · **15,309** abdominal CT studies · **14,630** compiled finding concepts |
+| **Downstream tasks** | zero-shot finding classification, localization<br>Zero-shot classification on CT-RATE (18 findings), external RAD-ChestCT (16 findings) and Merlin (30 findings); localization from query maps scored against radiologist masks. |
+| **Modalities** | 3D CT + radiology report text |
+| **Code** | — (the paper states code and model will be released) |
+| **Weights** | — |
+| **License** | — |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| CT-RATE (in-domain chest CT, zero-shot) | macro AUROC | 87.7 |  |
+| RAD-ChestCT (external chest CT, zero-shot) | macro AUROC | 82.8 | 3.9 points above the best prior zero-shot model |
+| Merlin (abdominal CT, zero-shot) | macro AUROC | 92.3 |  |
+
+</details>
+
+<a id="model-sage-med-202611"></a>
+<details>
+<summary><b>Sage-Med</b> — Sage-Med: Scaling Medical Multimodal Intelligence <i>(arXiv 202611)</i></summary>
+
+**[Sage-Med: Scaling Medical Multimodal Intelligence](https://arxiv.org/abs/2611.34575)**
+
+*arXiv* · 202611 · Ming Hu & Yirong Chen (Sage-Med Team) · [arXiv:2611.34575](https://arxiv.org/abs/2611.34575)
+
+| | |
+| --- | --- |
+| **Parameters** | 35B total, 3B activated (Sage-Med-Preview) |
+| **Backbone** | Initialized from Intern-S2-Preview, a 35B scientific multimodal foundation model |
+| **Pre-training** | continual pretraining, mid-training, staged SFT, adaptive RL<br>Continual pretraining on 83.8M records and task-oriented mid-training on 28.1M records, followed by three-stage progressive supervised fine-tuning and adaptive reinforcement learning with policy-conditioned difficulty sampling and reference replay. |
+| **Training data** | Curated from a 322.7M-record candidate pool (200+ public datasets, 120M+ literature records from 25M documents, 100+ private resources)<br>**~93.8M** pretraining records · **~69.6M** SFT records · **~0.3M** RL records |
+| **Downstream tasks** | medical VQA, report generation, visual grounding, clinical reasoning<br>Evaluated on 238 clinical tasks from 61 public and 13 private multi-center benchmarks against 77 models. |
+| **Modalities** | medical images (single-image, multi-image and multi-frame inputs) + text |
+| **Code** | [github.com/Sage-Med/Sage-Med-Preview](https://github.com/Sage-Med/Sage-Med-Preview) (serving instructions only; no training code) · [project page](https://sage-med-preview.github.io/) |
+| **Weights** | [huggingface.co/internlm/Sage-Med-Preview](https://huggingface.co/internlm/Sage-Med-Preview) |
+| **License** | Apache-2.0 (repository); weights license not specified |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 31 public multimodal medical benchmarks | average score | 58.26% | vs. 50.99% for Hulu-Med-235B-A22B and 52.24% for Intern-S2-Preview |
+| Private multi-center benchmarks | average score | 57.72% | vs. 51.24% for GPT-6.2-Sol |
+| CheXpert Plus report generation | RaTEScore | 53.20% | best of 13 models; 53.10% for Intern-S2-Preview |
+| MIMIC-CXR report generation | RaTEScore / ROUGE-L | 54.63% / 33.37% | RaTEScore beats 11 of 12 comparators; ROUGE-L vs. 31.90% for Intern-S2-Preview |
+| 8 specialized-modality localization tasks | mean mIoU | 36.45% | vs. 25.63% for Intern-S2-Preview and 20.28% for ClinFusion-32B |
+
+</details>
+
+<a id="model-bioloom-202611"></a>
+<details>
+<summary><b>BioLoom</b> — Scaling Biomedical Vision-Language Models by Learning from the Structure of Scientific Articles <i>(arXiv 202611)</i></summary>
+
+**[BioLoom: Scaling Biomedical Vision-Language Models by Learning from the Structure of Scientific Articles](https://arxiv.org/abs/2611.33151)**
+
+*arXiv* · 202611 · Yuwei Yang & Serena Yeung-Levy · [arXiv:2611.33151](https://arxiv.org/abs/2611.33151)
+
+| | |
+| --- | --- |
+| **Parameters** | 454M |
+| **Backbone** | CLIP-style dual encoder: ViT-L/14 vision encoder (224x224; random init or DFN-2B init) and BioClinical ModernBERT text encoder (max 512 tokens), trained jointly |
+| **Pre-training** | contrastive image-text, structure-aware relation loss<br>InfoNCE-style loss on exact image-text pairs with same-figure and same-article pairs removed from negatives, plus a relation loss that treats same-figure pairs as semi-positives and upweights same-content-type cross-article hard negatives. 10 epochs, global batch size 1,536. |
+| **Training data** | Loom52M, built from BIOMEDICA figure records; panel boxes and descriptions generated with Gemini 3.5 Flash-Lite<br>**52.4M** image-text pairs · **13.1M** whole-figure · **39.3M** panel |
+| **Downstream tasks** | zero-shot classification, image-text retrieval, linear probing<br>Zero-shot classification on 67 tasks from 43 datasets across 10 domains; retrieval on BioLoomBench and BioMedFlickr; linear probing on 12 MedMNIST 2D datasets. |
+| **Modalities** | biomedical figure images (radiology, histopathology, microscopy, dermatology, ophthalmology, charts) + captions/text |
+| **Code** | [github.com/yuweiyang-anu/BioLoom](https://github.com/yuweiyang-anu/BioLoom) · [project page](https://bioloom-clip.github.io/) |
+| **Weights** | [huggingface.co/ChartFoundation/BioLoom-models](https://huggingface.co/ChartFoundation/BioLoom-models) (DFN-2B default, Scratch, initialization variants and ViT-S/B/H sizes) |
+| **License** | MIT (code); weights license not specified |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 67 zero-shot tasks (43 datasets, 10 domains) | domain-balanced mean accuracy | 56.82% | BioLoom (DFN-2B); vs. 48.77% for MedPMC-CLIP |
+| BioLoomBench (concise captions) | bidirectional mean Recall@1 | 63.20% | vs. 46.37% for the strongest baseline |
+| BioMedFlickr | bidirectional mean Recall@1 | 10.59% | I2T 9.73% / T2I 11.45%; vs. 7.55% for the strongest baseline |
+| 12 MedMNIST 2D datasets (linear probing) | accuracy / macro-F1 | 84.45% / 72.20% | BioLoom (Scratch); on par with ImageNet-21k ViT-L/16 (84.42% / 72.36%) |
+
+</details>
+
+<a id="model-diinn-202611"></a>
+<details>
+<summary><b>DIINN</b> — Multimodal CT-pathology imaging deep learning model for risk stratification in resected stage I lung adenocarcinoma <i>(npj Digit. Med. 202611)</i></summary>
+
+**[Multimodal CT-pathology imaging deep learning model for risk stratification in resected stage I lung adenocarcinoma](https://doi.org/10.1038/s41746-026-03467-8)**
+
+*npj Digital Medicine* · 202611 (published 2026-11-23) · Jialiang Wen & Chang Chen · [doi:10.1038/s41746-026-03467-8](https://doi.org/10.1038/s41746-026-03467-8)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed |
+| **Backbone** | Dual-information instance neural network (DIINN): WSI branch uses CLAM tissue segmentation, 256x256 tiles encoded by a pretrained ResNet50 (1,024-d) and a kNN (k=8) tile graph processed by three graph attention (GAT) layers, with multiple-instance aggregation over all WSIs of a patient; CT branch uses a Vision Transformer on 150x150 lesion ROIs (16x16 patches, 768-d embeddings); features are fused by concatenation (late fusion) |
+| **Pre-training** | end-to-end supervised, no separate pretraining<br>The two branches are trained jointly with a discrete-time survival loss (weighted negative log-likelihood plus uncensored-event loss), Adam, learning rate 2e-4, 100 epochs, no augmentation or early stopping. The ResNet50 tile encoder is pretrained; a frozen UNI encoder was compared in ablation. |
+| **Training data** | Retrospective multicenter cohort of completely resected stage I lung adenocarcinoma (five hospitals)<br>**1,078** patients · **512** training (512 CT, 1,104 WSI) · **402** validation set 1 (678 WSI) · **164** validation set 2 (245 WSI, four other centers) |
+| **Downstream tasks** | disease-free survival prediction, risk stratification, adjuvant chemotherapy benefit exploration, interpretability<br>Three-tier risk groups, an exploratory scoring system with clinicopathological factors, attention and Grad-CAM visualization with CellViT cell typing, and RNA-seq analysis (129 tumors) of high-risk tumors. |
+| **Modalities** | preoperative thin-slice CT + postoperative H&E whole-slide images |
+| **Code** | [github.com/Kim12312/WSI_CT-based_AI_Evaluation](https://github.com/Kim12312/WSI_CT-based_AI_Evaluation) (visualisation scripts and data only; no training or model code) |
+| **Weights** | — (not released; data available from the corresponding author on request) |
+| **License** | Apache-2.0 (code; commercial use requires permission from the corresponding author) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Validation set 1 / 2 (DFS) | C-index | 0.70 / 0.73 | CT-only 0.62 / 0.63; WSI-only 0.60 / 0.60 |
+| Validation set 1 / 2 (DFS) | 5-year AUC | 0.73 / 0.71 | CT-only 0.62 / 0.65; WSI-only 0.62 / 0.59 |
+| Validation set 1 / 2, combined with clinicopathological model | C-index | 0.82 / 0.84 | Exploratory; lacks independent external validation |
+| Leave-one-center-out | C-index | 0.72-0.75 | Single external centers range 0.68-0.82 |
+
+</details>
+
+<a id="model-asthma-moe-202611"></a>
+<details>
+<summary><b>Multimodal MoE Asthma Biomarker</b> — Multimodal digital biomarker for asthma: complementary roles of vocal, clinical and demographic factors <i>(npj Digit. Med. 202611)</i></summary>
+
+**[Multimodal digital biomarker for asthma: complementary roles of vocal, clinical and demographic factors](https://doi.org/10.1038/s41746-026-03465-w)**
+
+*npj Digital Medicine* · 202611 (published 2026-11-22) · Vladimir Despotovic & Guy Fagherazzi · [doi:10.1038/s41746-026-03465-w](https://doi.org/10.1038/s41746-026-03465-w)
+
+| | |
+| --- | --- |
+| **Parameters** | 362,679 trainable (both audio encoders are frozen) |
+| **Backbone** | Mixture-of-Experts over frozen audio embeddings: BYOL-A (2048-d) for sustained vowel phonation and Whisper Large V3 encoder (1280-d, mean-pooled) for reading passage, plus structured clinical/demographic features; linear projections to 64/64/32 dimensions, ten experts (4 vowel, 4 reading, 2 clinical) and hierarchical gating at expert and modality-group level |
+| **Pre-training** | frozen encoders, supervised mixture-of-experts<br>No new pre-training: audio embeddings are extracted once from pretrained encoders and cached; only the projection layers, experts and gating networks are trained with binary cross-entropy (Adam, lr 1e-4, batch size 64, 30 epochs, temperature-annealed softmax gating). |
+| **Training data** | Colive Voice study, matched case-control cohort (sex, age, language)<br>**1,218** participants · **609** self-reported asthma · **609** healthy controls · English **742** / French **476** |
+| **Downstream tasks** | self-reported asthma identification<br>Repeated 10x10 stratified cross-validation; modality ablations, gating-weight analysis against symptom burden, subgroup and cross-lingual transfer evaluation. |
+| **Modalities** | voice recordings (sustained vowel phonation, reading passage) + clinical and demographic variables (age, sex, language, BMI, smoking, alcohol, stress, antihistamine use, respiratory quality of life, fatigue) |
+| **Code** | [git.lih.lu/vdespotovic/moe_asthma](https://git.lih.lu/vdespotovic/moe_asthma) (public; training code and cached audio embeddings) |
+| **Weights** | — (not released; only cached embeddings are shared) |
+| **License** | — (no license stated in the repository) |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| Colive Voice, 10x10 cross-validation | AUROC | 0.83 | 95% CI 0.81-0.84; clinical-only 0.75, vowel-only 0.69, reading-only 0.64 |
+| Colive Voice, 10x10 cross-validation | Brier score | 0.18 | 95% CI 0.17-0.19 |
+| Colive Voice, 10x10 cross-validation | sensitivity / specificity | 0.70 / 0.75 | XGBoost baseline reaches AUROC 0.81 with sensitivity 0.65 |
+| Cross-lingual transfer | AUROC | 0.79 / 0.80 | French to English / English to French |
+
+</details>
+
+<a id="model-threads-202611"></a>
+<details>
+<summary><b>THREADS</b> — A multimodal foundation model for molecular and morphologic data in oncology <i>(Nat. Cancer 202611)</i></summary>
+
+**[A multimodal foundation model for molecular and morphologic data in oncology](https://doi.org/10.1038/s43018-026-01252-w)**
+
+*Nature Cancer* · 202611 (published 2026-11-20) · Anurag Vaidya & Faisal Mahmood · [doi:10.1038/s43018-026-01252-w](https://doi.org/10.1038/s43018-026-01252-w)
+
+| | |
+| --- | --- |
+| **Parameters** | 11.3M slide encoder (two attention heads); the CONCHv1.5 ViT-L patch encoder is frozen |
+| **Backbone** | Frozen CONCHv1.5 ViT-L patch encoder (512x512 patches at x20) feeding a multi-head gated attention-based MIL slide encoder (1,024-d slide embedding); during pretraining, an scGPT transformer (12 layers, initialized from a pan-cancer checkpoint on 5.7M cells) encodes bulk RNA expression and a four-layer MLP encodes SNV, indel and CNV profiles |
+| **Pre-training** | multimodal contrastive, slide–molecular InfoNCE<br>CLIP-style cross-modal contrastive learning aligns each slide embedding with the embedding of its paired RNA or DNA profile from an adjacent tissue section; the RNA encoder is fully fine-tuned. Four A100 GPUs, batch size 300 per GPU, up to 101 epochs, AdamW with cosine decay from 1e-5, 512 sampled patches per slide, checkpoint selection by embedding rank (RankMe) instead of downstream performance. |
+| **Training data** | MBTG-47K: paired H&E WSIs and molecular profiles from MGH (6,899, RNA), DFCI/BWH (20,556, targeted DNA), TCGA (10,209, RNA) and GTEx (9,507, RNA)<br>**47,171** WSIs · **39** organs · **26,615** with RNA · **20,556** with DNA · **125M** patches · **40.7 TB** |
+| **Downstream tasks** | subtyping and grading, TME characterization, mutation prediction, IHC status prediction, survival prediction, treatment response<br>107 tasks from 35 cohorts by linear probing and fine-tuning; cross-cohort transfer, few-shot learning, case retrieval, and molecular prompting (zero-shot classification against RNA-derived class prototypes). |
+| **Modalities** | H&E whole-slide images, bulk RNA expression, targeted DNA sequencing (SNVs, indels, CNVs) |
+| **Code** | [github.com/mahmoodlab/threadsmodel](https://github.com/mahmoodlab/threadsmodel) · benchmark: [github.com/mahmoodlab/patho-bench](https://github.com/mahmoodlab/patho-bench) |
+| **Weights** | [huggingface.co/MahmoodLab/threads](https://huggingface.co/MahmoodLab/threads) |
+| **License** | — |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| 107-task benchmark, linear probing | mean performance | 0.705 | PRISM 0.642, GigaPath 0.629, CHIEF 0.649; best on 75 of 107 tasks |
+| Task families, linear probing (subtyping/TME, mutation, IHC, prognosis) | mean performance | 0.654 / 0.762 / 0.804 / 0.627 | Gains of 4.1–6.6 points over the second-best model in every family |
+| 107-task benchmark, fine-tuning | mean performance | 0.697 | GigaPath 0.631, CHIEF 0.512, ABMIL from scratch 0.659 |
+| Breast (IDC vs. ILC) / lung (LUAD vs. LUSC) subtyping, frozen embeddings + linear head | AUC | 0.983 / 0.982 | Comparable to supervised ABMIL (0.983 / 0.980) |
+| External transfer: lung subtype, breast subtype, ER, PR | AUC | 0.984 / 0.965 / 0.885 / 0.794 | Trained on TCGA, tested on MGB or BCNB; best in 8 of 9 transfer tasks |
+| Treatment response: temozolomide (GBM) / bevacizumab (ovarian) | AUC | 0.741 / 0.863 | Best baseline 0.642 / 0.620 |
+| IDH mutation by molecular prompting (TCGA to EBRAINS) | AUC | 0.960 | Linear probing 0.961; PRISM text prompting 0.855 |
+| Rare brain tumour retrieval (EBRAINS, 30 classes) | mAP@1 | 0.706 | PRISM 0.648, GigaPath 0.607, CHIEF 0.502 |
+
+</details>
+
+<a id="model-myoecg-202611"></a>
+<details>
+<summary><b>MyoECG</b> — Cardiac MRI-informed electrocardiography enables biologically grounded cardiomyopathy detection <i>(arXiv 202611)</i></summary>
+
+**[Cardiac MRI-informed electrocardiography enables biologically grounded cardiomyopathy detection](https://arxiv.org/abs/2611.23925)**
+
+*arXiv* · 202611 · Zhengyao Ding & Zhengxing Huang (Zhejiang University) · [arXiv:2611.23925](https://arxiv.org/abs/2611.23925)
+
+| | |
+| --- | --- |
+| **Parameters** | Not disclosed |
+| **Backbone** | ST-MEM transformer ECG encoder (12-lead, 10 s at 250 Hz) aligned to a frozen CMR teacher built on a masked self-supervised long-axis four-chamber cine-CMR encoder with a semantic MLP and phenotype head; the CMR branch is discarded after pretraining, so inference needs ECG only |
+| **Pre-training** | cross-modal teacher-student alignment, CMR-phenotype guided<br>Three steps: (1) train a CMR semantic teacher to predict 27 quantitative CMR phenotypes; (2) align the ECG encoder to the frozen teacher on UK Biobank with cosine semantic distillation, ECG-to-phenotype SmoothL1 regression and a phenotype-guided relational KL loss (weights 1.0 / 1.0 / 0.5); (3) adapt on Fuwai Central China Cardiovascular Hospital (FCCCH) pairs with semantic distillation only. The aligned ECG encoder is then fine-tuned end-to-end on FCCCH for binary cardiomyopathy detection and DCM/HCM/RCM classification. |
+| **Training data** | Paired ECG-CMR examinations from UK Biobank and FCCCH for pretraining; FCCCH ECGs with cardiomyopathy labels for fine-tuning; evaluated on 1,801,712 ECGs from seven sources<br>**45,241** paired ECG-CMR (UKB 41,128 + FCCCH 4,113) · **1,444** cardiomyopathy / **2,669** non-cardiomyopathy FCCCH patients |
+| **Downstream tasks** | cardiomyopathy detection, DCM/HCM/RCM subtype classification, clinician-assistance reader study<br>External validation on HEEDB, MIMIC-IV-ECG, SRRSH, FAHZU and SAHZU against five pretrained ECG models (ECGFounder, ECGFM-KED, ST-MEM, FG-CLEP, MERL); six-cardiologist reader study on 403 ECGs; GWAS, genetic correlation, Mendelian randomization, proteomic and phenome-wide analyses of the model score in UK Biobank. |
+| **Modalities** | 12-lead ECG (training and inference) + long-axis four-chamber cine cardiac MRI (pretraining only) |
+| **Code** | [github.com/Yukui-1999/MyoECG](https://github.com/Yukui-1999/MyoECG) |
+| **Weights** | [huggingface.co/Yukui1999/MyoECG](https://huggingface.co/Yukui1999/MyoECG) (fine-tuned detection model, aligned ECG encoder and CMR teacher checkpoints) |
+| **License** | MIT |
+
+**Reported performance**
+
+| Benchmark | Metric | Value | Note |
+| --- | --- | --- | --- |
+| FCCCH internal test (n=823) | AUROC | 0.800 | 95% CI 0.766-0.830; the five ECG baselines reach 0.728-0.779 |
+| External cardiomyopathy detection (SRRSH, FAHZU, SAHZU, HEEDB, MIMIC) | AUROC | 0.811 / 0.974 / 0.958 / 0.819 / 0.836 | Best among all compared models in every dataset; FAHZU and SAHZU are case-control sets with relatively healthy controls. UKB (0.2% prevalence, used in pretraining): 0.808. |
+| FCCCH internal subtype classification | macro AUROC | 0.941 | DCM 0.949, HCM 0.959, RCM 0.914; external macro AUROC 0.759-0.912 |
+| Six-cardiologist reader study (FCCCH-RS, 403 ECGs) | sensitivity / specificity change | +0.109 / +0.056 | With MyoECG assistance; sensitivity 0.569 to 0.678 |
+| UK Biobank genetic analysis (n=41,128) | genetic correlation with cardiomyopathy | 0.409 | DCM 0.371; four genome-wide significant loci; 69 associated plasma proteins. Fell to 0.131 (not significant) after adjusting for 27 CMR traits. |
+
+</details>
 
 <a id="model-medvtok-202610"></a>
 <details>
@@ -271,6 +567,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | prognostic prediction, treatment-benefit ranking, mechanism discovery<br>Linear probing for overall survival, progression-free survival and treatment-response AUC across tumor × therapy strata; Cox-based (UV-Cox) treatment-benefit ranking and per-arm prognostic C-index across 11 comparative-treatment cohorts (breast, colorectal, NSCLC, renal-cell, prostate, pan-cancer); an evidence-grounded temporal-graph framework linking downstream model outputs to clinical/biological mechanisms. |
 | **Modalities** | EHR/clinical text (daily "episodes": diagnoses, labs, medications, notes), DNA + RNA sequencing, H&E whole-slide pathology images |
 | **Code** | Not found; built on Tempus's proprietary de-identified patient corpus, no code or weights release mentioned |
+| **Weights** | Not publicly released |
 | **License** | CC-BY-NC-ND-4.0 (arXiv preprint) |
 
 **Reported performance**
@@ -295,7 +592,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | ~43.4M (43,374,656 in the released weights per Hugging Face: encoder 34.6M + decoder 8.8M; the paper gives no absolute count) |
 | **Backbone** | Vision Transformer variant with a tokenization scheme fusing spatial image-patch tokens and marker tokens (marker identity embedded via the ESM-2 protein language model, esm2_t30_150M_UR50D), plus patch/cell/niche/tissue summary tokens |
 | **Pre-training** | self-supervised, masked autoencoding<br>Random per-marker-channel and per-patch token masking with a reconstruction objective; marker identity is injected by adding ESM-2 protein-language-model embeddings to the corresponding image tokens, letting one model generalize across different antibody panels. |
 | **Training data** | The "spora" dataset — described as the largest open spatial-proteomics dataset to date<br>**12,000+** multiplex images · **5,000+** patients · **31** clinical cohorts |
@@ -303,7 +600,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Modalities** | multiplex spatial proteomics imaging (imaging mass cytometry-type, multi-channel protein marker maps), protein sequence |
 | **Code** | [github.com/bunnelab/virtues](https://github.com/bunnelab/virtues) |
 | **Weights** | [huggingface.co/bunnelab/virtues](https://huggingface.co/bunnelab/virtues) (variants virtues-sp32, virtues-sp31, virtues-imc14) |
-| **License** | Mixed MIT / CC-BY-NC-4.0, depending on weight variant |
+| **License** | MIT (virtues-sp31 weights) / CC-BY-NC-4.0 (virtues-sp32, virtues-imc14 weights); custom repository license |
 
 **Reported performance**
 
@@ -331,7 +628,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | H&E whole-slide images with paired clinical reports, converted into question-answer pairs<br>**2,350,518** WSI · **685,507** specimens · **200,692** patients · **14,000,000** QA pairs |
 | **Downstream tasks** | detection, subtyping, grading, biomarker prediction, survival prediction, question answering, report generation<br>Prompt-based cancer detection and subtyping via yes/no and multiple-choice question answering; diagnostic, biomarker and survival prediction by linear probing on the base and diagnostic embeddings; staging and grading on external public data; pathology report completion following CAP guidelines. |
 | **Modalities** | histopathology, text |
-| **Weights** | [huggingface.co/paige-ai/Prism2](https://huggingface.co/paige-ai/Prism2) |
+| **Code** | [Zenodo linear-probe code](https://doi.org/10.5281/zenodo.19056118) (evaluation notebook, embeddings and dataset tables, CC-BY-4.0); example inference code ships with the Hugging Face weights; training pipeline not released |
+| **Weights** | [huggingface.co/paige-ai/Prism2](https://huggingface.co/paige-ai/Prism2) (gated) · [Prism2-survival](https://huggingface.co/paige-ai/Prism2-survival) |
 | **License** | CC-BY-NC-ND-4.0 |
 
 **Reported performance**
@@ -363,13 +661,21 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | zero-shot risk prediction<br>Zero-shot disease-risk prediction across disease chapters not seen during training, benchmarked against demographic, disease-specific, multi-disease, and tabular foundation-model (XGBoost, TabPFN v3) baselines. |
 | **Modalities** | diagnostic/EHR history, medications, labs/biomarkers, physical measurements, lifestyle, environmental exposures, genetics |
 | **Code** | [github.com/RisQ-Lab/RisQ](https://github.com/RisQ-Lab/RisQ) (no pretrained weights released; using the pipeline requires a separate UK Biobank data-access agreement) |
+| **Weights** | Not released |
 | **License** | MIT |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Zero-shot, out-of-disease-chapter | C-index | 0.667 (95% CI 0.660–0.673) | vs. 0.632 (95% CI 0.625–0.639) demographic-only baseline; outperformed disease-specific models, multi-disease frameworks and tabular foundation models on both UK Biobank and the external All of Us cohort |
+| UK Biobank held-out test (n=33,705) | macro AUC, 1 / 2 / 5 / 10-yr | 0.791 / 0.790 / 0.768 / 0.760 | 545 targets; CIs e.g. 1-yr 0.783–0.800 |
+| UK Biobank held-out test | survival C-index | 0.760 (95% CI 0.754–0.766) | P = 0.043 vs. optimized XGBoost Survival; ECE ≤ 0.002, Brier ≤ 0.006 |
+| UK Biobank, low-prevalence diseases (<0.1%) | AUC, 2 / 10-yr | 0.800 / 0.754 | vs. 0.770 / 0.708 for XGBoost Survival |
+| All of Us external, zero-shot (n=257,538) | AUC, 1 / 2 / 5-yr | 0.703 / 0.709 / 0.698 | vs. XGBoost Survival 0.582 / 0.587 / 0.509 and Delphi-2M 0.535 / 0.537 / 0.541; no retraining or recalibration |
+| UKB to All of Us transfer | macro C-index drop | 0.055 | vs. 0.155 for Delphi-2M and 0.157 for XGBoost Survival |
+| Zero-shot, out-of-disease-chapter | C-index | 0.667 (95% CI 0.660–0.673) | vs. 0.632 (0.625–0.639) for an age-and-sex-only RisQ model; 569 held-out targets |
+| Joint multi-disease vs. single-disease models | macro C-index | 0.757 vs. 0.634 | Multi-disease better on 484 of 545 diseases; rarest 20%: 0.753 vs. 0.518 |
+| Temporal extrapolation (5-yr supervision, unseen 10-yr horizon) | macro AUC | 0.730 | vs. 0.742 with 10-yr supervision |
 
 </details>
 
@@ -389,7 +695,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | 11-center Chinese multicenter cohort plus six prospective registered neoadjuvant trials<br>**5,237** patients with gastric adenocarcinoma (training n=1,398; two time-split internal validation sets n=350/362; two geographic external validation sets n=568/753; robot-assisted cohort n=529) · plus 6 registered trials (n=1,277 pooled) spanning neoadjuvant chemotherapy, chemoradiation and immunochemotherapy |
 | **Downstream tasks** | complication prediction, survival prediction<br>Preoperative prediction of Clavien–Dindo grade ≥II post-operative complications and overall survival; benchmarked against 9 clinical risk scores and 10 surgeons, and used in target-trial emulation of ICU monitoring, nutritional prehabilitation and minimally invasive triage strategies. |
 | **Modalities** | preoperative portal-venous-phase CT (target lesion region, peritumoral region, L3 skeletal muscle/subcutaneous/visceral adipose compartments), structured clinical variables |
-| **Code** | [github.com/hebeidpa/DeepComp](https://github.com/hebeidpa/DeepComp) (installation instructions, pretrained weights, inference code, evaluation scripts, example data) |
+| **Code** | [github.com/hebeidpa/DeepComp](https://github.com/hebeidpa/DeepComp) (currently unavailable: returns 404 as of 2026-12-09; an archived May 2026 snapshot shows code, README and LICENSE) |
+| **Weights** | Pretrained weights stated in the paper's data-availability section to be in the GitHub repo (with inference code, evaluation scripts and example data); not downloadable while the repo returns 404 |
 
 **Reported performance**
 
@@ -444,12 +751,13 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | | |
 | --- | --- |
 | **Parameters** | Not disclosed |
-| **Backbone** | Transformer |
+| **Backbone** | Transformer (base configuration: 12 blocks, hidden size 768, 12 heads) |
 | **Pre-training** | masked modeling<br>Masking-and-reconstruction (temporal masked-event modeling) over structured EHR events and clinical notes spanning 28 modalities, learning a shared patient representation without task-specific labels. |
 | **Training data** | MGB-7M, a health-system-scale longitudinal EHR corpus<br>**7,155,044** patient records · **25,296,943,893** distinct medical events · 33 years · 17 institutions |
 | **Downstream tasks** | patient retrieval, disease onset, disease progression, treatment response, adverse events, hospital operations<br>322 downstream tasks: patient retrieval (61 cohorts), new disease onset (95 tasks), disease progression (78 tasks), treatment response (59 tasks), drug adverse events (17 tasks), hospital operations endpoints (12 tasks). |
 | **Modalities** | diagnoses (ICD-10), medications (RxNorm), labs (LOINC), vitals/flowsheets, clinical notes, pathology images (28 modalities total) |
-| **Code** | Not found; MGB-7M is proprietary patient EHR data, so the model is likely closed |
+| **Code** | Not released; the paper says code will be made available for academic research upon publication (no URL given) |
+| **Weights** | Not released |
 
 **Reported performance**
 
@@ -474,20 +782,26 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | | |
 | --- | --- |
 | **Parameters** | Not disclosed |
-| **Backbone** | Not disclosed in the paper or repository README |
-| **Pre-training** | Not disclosed — the README and accessible text do not describe an architecture or training scheme in enough detail to characterize it. |
-| **Training data** | Multi-cohort steatotic liver disease dataset with histology and radiology confirmation<br>**968** histology-confirmed cases · **1,103** radiology-confirmed cases · **660** histology validation · **375** MRI-PDFF validation · **1,192** deployment cohort |
-| **Downstream tasks** | steatosis grading, fibrosis detection, cirrhosis risk<br>Steatosis detection/grading, clinically significant fibrosis detection, and cirrhosis progression risk stratification, deployed prospectively inside a clinical workflow. |
-| **Modalities** | non-contrast CT (image features + liver/spleen volume and density biomarkers), demographics, labs |
-| **Code** | [github.com/YGOX/MAOSS](https://github.com/YGOX/MAOSS) (no pretrained-weight download found; the repo's --model_path flag is a placeholder for a user's own checkpoints) |
+| **Backbone** | ViLT-style transformer encoder with multi-head self-attention blocks interleaved with Missing-Aware Modality Alignment (MAMA) adapters (learnable modality-alignment and missing-aware prompts, length 16, with masked attention); image branch is a 3D ResNet-34 patch encoder plus a learned texture encoder (K=8 codewords) on the cropped 3D liver (384x256x64, 512-d embeddings); numerical features are linearly projected; ordinal-regression and distillation tokens feed three linear heads (steatosis, fibrosis, distillation) |
+| **Pre-training** | supervised two-stage, ordinal regression + curated distillation<br>No self-supervised pretraining. Stage 1 trains the backbone on modality-complete biopsy-labelled (gold-standard) cases with ordinal-regression heads for steatosis and fibrosis. Stage 2 freezes the self-attention blocks and trains only the MAMA adapters on complete and incomplete cases, while a distillation head learns from radiology-report labels only when an ensemble of the stage-1 models agrees with the report (KL loss, λ=0.5). Adam, lr 1e-4, batch size 60, four V100 GPUs. |
+| **Training data** | Shengjing Hospital (SHCMU) development cohort, 2008–2021: biopsy-graded gold-standard subset plus radiology-report-graded subset<br>**968** histology-confirmed cases · **1,103** radiology-confirmed cases · **660** histology validation (191 internal, 347 external, 122 CECT) · **375** MRI-PDFF validation · **18,504** real-world NCCT patients · **1,192** risk-stratification cohort |
+| **Downstream tasks** | steatosis grading, fibrosis detection, cirrhosis risk<br>Steatosis (S0–S3) and fibrosis (F0–F4) grading from non-contrast CT with optional clinical inputs, real-world opportunistic screening on chest and abdominal CT, an 11-radiologist reader study, and a MAOSS + FIB-4 + FAST referral pathway compared against the AASLD pathway for steatohepatitis, advanced fibrosis and cirrhosis risk. |
+| **Modalities** | 3D non-contrast CT (cropped liver), CT-derived biomarkers (liver attenuation, liver-spleen ratio and difference, segmental volume ratio, surface nodularity, spleen volume), demographics and physical measurements, ~50 serum and laboratory tests |
+| **Code** | [github.com/YGOX/MAOSS](https://github.com/YGOX/MAOSS) (inference and evaluation code only; full training code is under patent applications CN 202310814888 and CN 202411205413) |
+| **Weights** | Not released (the README expects user-supplied 5-fold checkpoints) |
+| **License** | Apache-2.0 (code) |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Steatosis grading | AUC | 0.904–0.929 |  |
-| Clinically significant fibrosis | AUC | 0.824–0.888 |  |
-| Deployment cohort (n=1,192) | additional at-risk patients identified | +36% | vs. standard workflow |
+| Steatosis S0 vs ≥S1 (internal / external histology) | AUC | 0.917 / 0.904 | MRI-PDFF test: 0.929 |
+| Steatosis ≤S1 vs ≥S2 (internal / external histology) | AUC | 0.922 / 0.934 | Unimodal-image 0.913 / 0.916; unimodal-clinical 0.886 / 0.886 |
+| Fibrosis F0-1 vs ≥F2 (internal / external histology) | AUC | 0.888 / 0.824 |  |
+| Fibrosis ≤F2 vs ≥F3 (internal / external histology) | AUC | 0.912 / 0.905 | Transient elastography (LSM): 0.749 / 0.738 |
+| Reader study, S0 vs ≥S1 (11 radiologists) | AUC | 0.709 to 0.798 | Unassisted to MAOSS-assisted |
+| Risk-stratification cohort (n=1,192), at-risk steatohepatitis | sensitivity / NPV | 52.4% / 92.6% | MAOSS pathway vs 16.6% / 89.1% for the AASLD pathway |
+| Cirrhosis follow-up (n=236) | hazard ratio | 5.54 | Intermediate-high vs low risk under the MAOSS pathway (95% CI 2.69–11.42) |
 
 </details>
 
@@ -508,7 +822,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | image generation, video generation, vision-language understanding |
 | **Modalities** | text, image, video |
 | **Code** | [github.com/baaivision/Emu3](https://github.com/baaivision/Emu3) |
-| **Weights** | Hugging Face / ModelScope |
+| **Weights** | [Hugging Face](https://huggingface.co/BAAI/Emu3-Gen) (BAAI/Emu3-Gen, Emu3-Chat, Emu3-Stage1, Emu3-VisionTokenizer) / ModelScope |
+| **License** | Apache-2.0 (code and weights) |
 
 **Reported performance**
 
@@ -531,23 +846,25 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
-| **Backbone** | Built on the GigaPath / GigaPath-Flash pathology foundation model (transformer/ViT-based cross-modal translator) |
+| **Parameters** | Not stated in the Cell paper; ~9M per the authors' follow-up GigaTIME-Flash paper (arXiv 2607.18218), whose variant has 23.8M |
+| **Backbone** | NestedUNet (UNet++) encoder-decoder CNN, five feature levels {32, 64, 128, 256, 512}, 256×256 H&E patch in → 21 mIF channel patches out, stitched to whole slides. A pretrained ViT-giant (>1B params) variant gave only a slight Dice gain at ~10× compute and was not used. The later GigaTIME-Flash builds on the GigaPath-Flash ViT-S encoder. |
 | **Pre-training** | supervised, cross-modal translation<br>Supervised image-to-image translation trained to predict 21-channel multiplex immunofluorescence (mIF) protein-activation maps directly from H&E whole-slide images, benchmarked against a CycleGAN baseline — not a self-supervised or contrastive scheme. |
 | **Training data** | Paired H&E/mIF data from Providence Health, applied at scale to generate a large virtual mIF cohort<br>**~40,000,000** paired cells (21 protein channels) · **14,256** patients / 51 hospitals · **299,376** virtual mIF slides generated across 24 cancer types · external validation on **10,200** TCGA patients |
 | **Downstream tasks** | H&E-to-mIF translation, biomarker discovery, patient stratification<br>H&E-to-mIF image translation, protein-biomarker discovery, patient stratification by stage/survival, and cross-cohort (TCGA) validation. |
 | **Modalities** | H&E whole-slide pathology imaging → multiplex immunofluorescence (spatial protein data) |
-| **Code** | [github.com/prov-gigatime/GigaTIME](https://github.com/prov-gigatime/GigaTIME) |
-| **Weights** | Hugging Face (research-use only) |
-| **License** | Apache-2.0 |
+| **Code** | [aka.ms/gigatime_code](https://aka.ms/gigatime_code) → [github.com/prov-gigatime/GigaTIME](https://github.com/prov-gigatime/GigaTIME) |
+| **Weights** | Released with the code per the paper (Hugging Face, research-use only) |
+| **License** | Apache-2.0 (code); article CC BY 4.0 |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Virtual protein prediction | vs. CycleGAN baseline | Outperformed on Dice/Pearson | exact values not confirmed in accessible text |
-| Protein–biomarker–staging–survival associations | count | 1,234 significant associations |  |
-| Cross-cohort validation (TCGA) | Spearman correlation | ≈0.88 |  |
+| H&E → mIF translation, held-out test (21 channels) | Dice | 0.72 (DAPI) | vs. 0.12 for the average-activation baseline; significantly beat CycleGAN on 15 of 21 channels, no significant difference on the other 6 |
+| Cell-count agreement per window | Pearson r | 0.59 (DAPI) | vs. 0.03 for CycleGAN |
+| Slide-level activation ratio (immunoscore-style) | Spearman ρ | 0.98 (DAPI) / 0.56 (all channels) | CycleGAN near zero on all channels |
+| Protein–biomarker–staging–survival associations | count | 1,234 significant associations | Providence virtual population, 14,256 patients |
+| Providence vs. TCGA virtual populations (10,200 TCGA tumors) | Spearman ρ of activations | 0.88 | 80 protein–biomarker associations significant in both |
 
 </details>
 
@@ -568,6 +885,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | survival prediction<br>Pan-cancer prognosis/survival prediction across three cancer types. |
 | **Modalities** | histopathology (WSI), bulk transcriptomics, clinical data (converted to text prompts) |
 | **Code** | [github.com/Houjiaxin123/SurvPGC](https://github.com/Houjiaxin123/SurvPGC) (no pretrained-weight download found; only a Baidu Pan link for visualization outputs) |
+| **Weights** | Not released |
+| **License** | None stated (no LICENSE file in the repository) |
 
 **Reported performance**
 
@@ -603,8 +922,12 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Grading/survival prediction, WSI + synthesized transcriptomics vs. WSI-only | significance | p < 0.05 | statistically significant improvement across all four cohorts |
-| Synthesized vs. real transcriptomic-data predictions | significance | p > 0.05 | statistically indistinguishable across all four cohorts; exact AUC/C-index values not confirmed in accessible text |
+| Grading, TCGA-GBMLGG / KIRC / UCEC | AUC (WSI / WSI+synthetic / WSI+real) | 0.823 / 0.890 / 0.907; 0.714 / 0.773 / 0.778; 0.796 / 0.821 / 0.828 |  |
+| Grading, CPTAC-GBM / UCEC (external, no fine-tuning) | AUC (WSI / WSI+synthetic / WSI+real) | 0.736 / 0.865 / 0.863; 0.508 / 0.593 / 0.593 |  |
+| Survival, TCGA-GBMLGG / KIRC / UCEC / BRCA | C-index (WSI / WSI+synthetic / WSI+real) | 0.842 / 0.861 / 0.866; 0.671 / 0.681 / 0.697; 0.663 / 0.673 / 0.680; 0.603 / 0.720 / 0.720 |  |
+| Survival, CPTAC-GBM / UCEC | C-index (WSI / WSI+synthetic / WSI+real) | 0.547 / 0.565 / 0.564; 0.518 / 0.530 / 0.533 |  |
+| WSI + synthetic vs. WSI only | significance | p < 0.05 | Wilcoxon rank-sum; synthetic vs. real not significantly different (p > 0.05) |
+| Synthesized vs. real expression | Spearman r | 0.436–0.717 | Across the six cohorts (e.g. GBMLGG 0.713, KIRC 0.717, UCEC 0.436) |
 
 </details>
 
@@ -626,6 +949,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Modalities** | multiparametric MRI (T1, post-contrast T1, T2, FLAIR), clinical variables, molecular markers (IDH, 1p/19q, MGMTp), treatment data |
 | **Code** | [github.com/snuh-rad-aicon/GlioSurv](https://github.com/snuh-rad-aicon/GlioSurv) |
 | **Weights** | [Official pretrained checkpoints](https://github.com/snuh-rad-aicon/GlioSurv/releases) released publicly as GitHub Release v1.0 |
+| **License** | MIT |
 
 **Reported performance**
 
@@ -644,24 +968,31 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 **[An MRI–pathology foundation model for noninvasive diagnosis and grading of prostate cancer](https://doi.org/10.1038/s43018-025-01041-x)**
 
-*Nature Cancer* · 202510 · Lizhi Shao & Shancheng Ren · [doi:10.1038/s43018-025-01041-x](https://doi.org/10.1038/s43018-025-01041-x)
+*Nature Cancer* · 202510 (online 2025-09-02) · Lizhi Shao & Shancheng Ren · [doi:10.1038/s43018-025-01041-x](https://doi.org/10.1038/s43018-025-01041-x)
 
 | | |
 | --- | --- |
 | **Parameters** | Not disclosed |
-| **Backbone** | Contrastive multiparametric-MRI encoder plus a multi-input Vision Transformer under multi-task supervision |
-| **Pre-training** | contrastive<br>Contrastive learning directly on ~1.3M paired MRI–pathology images, aligning MRI regions with their corresponding histopathology, followed by multi-task supervised fine-tuning for diagnosis and grading. |
-| **Training data** | Discovery, modeling, external and prospective cohorts<br>**~1,300,000** image–pathology pairs · **>5,500** patients |
-| **Downstream tasks** | diagnosis, grading<br>Prostate cancer diagnosis (non-PCa / PCa / non-clinically-significant / clinically-significant) and Gleason Grade Group grading. |
-| **Modalities** | multiparametric MRI, histopathology |
-| **Code** | [github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer](https://github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer) (README states pretrained-weight release as a goal; no download link or release exists yet) |
+| **Backbone** | mp-MRI foundation encoder pretrained with BYOL-style contrastive learning (CNN for 2D slices, ViT for multi-sequence input), feeding a multi-input vision transformer under multiple supervision (MIMSViT): three parallel MobileNet_v3 CNNs for T2WI, DWI and ADC, two multiple-instance-learning networks (T2 and fusion) and a ViT predictor with FusionViT and T2ViT branches; outputs probabilities for benign and GGG1–5 |
+| **Pre-training** | self-supervised contrastive (BYOL), multi-level supervised<br>The mp-MRI encoder is pretrained with BYOL on MRI only, randomly masking DWI and/or ADC (zero-filled) so the model tolerates missing sequences; 113,813 original samples augmented to 1,138,130 (1,296,950 paired images in total). MIMSViT is then trained end-to-end with a joint multi-level loss (cross-entropy on every branch plus T2-vs-fusion consistency) on biopsy and radical-prostatectomy pathology labels, prioritising RP labels; Adam, lr 1e-3, batch 16, dropout 0.5, >160,000 iterations. Pathology is the supervision target, not a model input. |
+| **Training data** | Peking University Third Hospital training set; validation on seven external Chinese test sets, the public PI-CAI set and a prospective cohort<br>**5,747** patients · **1,636** training (1,448 needle biopsy, 876 RP) · **986** PI-CAI · **100** prospective · **1,296,950** paired images |
+| **Downstream tasks** | PCa diagnosis, CSPCa diagnosis, Gleason grade group grading<br>Comparison against PSA, PI-RADS and biopsy grading; up/downgrading analysis against whole-mount RP histopathology; reader study with ten radiologists in parallel and red-flag modes. |
+| **Modalities** | multiparametric MRI (T2WI required; DWI and ADC optional) as input; biopsy and RP histopathology grades as supervision labels |
+| **Code** | [github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer](https://github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer) |
+| **Weights** | [T2/ADC/DWI extractor weights](https://github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer/tree/main/pretrained_weights) in the repository; the fusion model (`vit_fusion.pth`) via a Baidu Netdisk link listed there |
+| **License** | None stated (no LICENSE file in the repository) |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Diagnosis | AUC | >0.978 |  |
-| Gleason Grade Group grading | accuracy | 89.1% |  |
+| PCa vs. non-PCa, retrospective biopsy patients | AUC | 0.983 (95% CI 0.980–0.986) | Sensitivity 0.988, specificity 0.981; PSA alone 0.664 |
+| PCa vs. non-PCa, external sets #1–#4 / PI-CAI | AUC | 0.986 / 0.984 / 1.0 / 0.984 / 0.977 |  |
+| CSPCa vs. non-CSPCa, overall | AUC | 0.978 (95% CI 0.975–0.981) | PI-RADS 0.749; external sets #1–#4 0.984 / 0.965 / 0.987 / 0.999; PI-CAI 0.972 |
+| CSPCa within the PCa subgroup | AUC | 0.928 (95% CI 0.920–0.936) |  |
+| Grade group grading vs. RP histopathology | multiclass accuracy | 0.891 (95% CI 0.882–0.899) | ≥84% in every retrospective test set; biopsy grading 0.604 |
+| Concordance with RP grade group | agreement | 89.0% vs. 59.8% for biopsy | Upgrading reduced by 23.3%, downgrading by 5.9% |
+| Prospective cohort (n=100) | AUC (PCa / CSPCa) and grading accuracy | 1.0 / 1.0; 0.823 (95% CI 0.791–0.855) | Corrected 52.2% of biopsy up/downgrading cases |
 
 </details>
 
@@ -689,8 +1020,10 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| TCGA | C-index | 0.731 | +5.3% over a histology-only variant |
-| External cohorts | vs. MCAT, MOTCAT, SurvPath | Outperformed |  |
+| TCGA held-out, 15 cancer types | mean C-index | 0.731 | Histology-only 0.694, clinical-only 0.683; MCAT 0.683, MOTCAT 0.689, SurvPath 0.678; best in 14 of 15 types |
+| TCGA held-out | mean AUC | 0.737 | MCAT 0.678, MOTCAT 0.688, SurvPath 0.689 |
+| External PLCO / CPTAC / independent clinical cohorts | mean C-index | 0.727 / 0.664 / 0.677 | Histology-only 0.657 / 0.579 / 0.624. The paper gives different values (0.643 / 0.661 / 0.654) elsewhere without explanation. |
+| External, gain over MCAT / MOTCAT / SurvPath | relative C-index | PLCO 10.8 / 13.6 / 11.2%; CPTAC 13.5 / 11.4 / 15.9% | Higher mean C-index in 15 of 17 external datasets, significant in 10 |
 
 </details>
 
@@ -711,14 +1044,19 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | 7 cohorts spanning training and external test sets<br>**12,185** patients (NACC, OASIS3, A4, AIBL, FHS for training; ADNI, HABS, NACC-subset for testing) |
 | **Downstream tasks** | PET-status classification<br>Amyloid-β / tau PET-positivity classification from non-PET data. |
 | **Modalities** | demographics, medical history, medications, fluid biomarkers, neuropsychological assessments, structural MRI |
-| **Code** | [github.com/vkola-lab/ncomms2025](https://github.com/vkola-lab/ncomms2025) (interactive demo on Hugging Face Spaces; no downloadable checkpoint file confirmed) |
+| **Code** | [github.com/vkola-lab/ncomms2025](https://github.com/vkola-lab/ncomms2025) |
+| **Weights** | [Stage-1 and stage-2 checkpoints](https://github.com/vkola-lab/ncomms2025/tree/main/dev/ckpt) plus the Swin UNETR MRI-encoder checkpoint, in the repository |
+| **License** | AGPL-3.0 |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Amyloid-β status | AUROC | 0.79 |  |
-| Tau meta-temporal status | AUROC | 0.84 |  |
+| Aβ status (combined test: ADNI, HABS, held-out NACC) | AUROC / AP | 0.79 / 0.78 | History-only features: 0.59 / 0.55 |
+| Meta-temporal τ status (combined test) | AUROC / AP | 0.84 / 0.60 | History-only 0.53; adding MRI raises AUROC 0.53 to 0.74 |
+| Regional τ status, macro-average | AUROC / AP | 0.80 / 0.42 | Per-region AUROC 0.71–0.84 |
+| CatBoost baseline (no MRI) | AUROC / AP | Aβ 0.81 / 0.79; meta-τ 0.83 / 0.53 | Regional τ macro 0.77 / 0.38 |
+| Agreement with PET quantification | Pearson r | 0.58 (Aβ vs. centiloid); 0.59 (τ vs. meta-τ SUVr) | n = 1,392 and 619 |
 
 </details>
 
@@ -738,7 +1076,9 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | West China Hospital cohort with external validation<br>**5,175** patients (West China Hospital) · **1,285** patients (external, Sun Yat-sen Memorial Hospital) |
 | **Downstream tasks** | EGFR mutation prediction, survival prediction |
 | **Modalities** | CT images, free-text chief complaints, laboratory results, demographics |
-| **Code** | [github.com/YuxingLu613/LUCID](https://github.com/YuxingLu613/LUCID) (README is a stub; no weights released, data available on reasonable request only) |
+| **Code** | [github.com/YuxingLu613/LUCID](https://github.com/YuxingLu613/LUCID) (README is a stub; data available on reasonable request only) |
+| **Weights** | Not released |
+| **License** | None stated in the repository (the Zenodo code snapshot is tagged CC-BY-4.0, likely the default) |
 
 **Reported performance**
 
@@ -766,14 +1106,18 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | Courtois NeuroMod dataset<br>fMRI recordings across ~700 individuals |
 | **Downstream tasks** | fMRI response prediction<br>Whole-brain (1000-parcel) fMRI response prediction to naturalistic video/audio/text stimuli — the Algonauts 2025 competition benchmark. |
 | **Modalities** | video, audio, text (dialogue transcript) |
-| **Code** | [github.com/facebookresearch/algonauts-2025](https://github.com/facebookresearch/algonauts-2025) (no weights released for TRIBE's own fusion transformer; only its external Llama-3.2 dependency is on Hugging Face) |
+| **Code** | [github.com/facebookresearch/algonauts-2025](https://github.com/facebookresearch/algonauts-2025) (training code) |
+| **Weights** | Not released for this model; the successor TRIBE v2 (a separate paper) has weights at [huggingface.co/facebook/tribev2](https://huggingface.co/facebook/tribev2) |
+| **License** | CC-BY-NC-4.0 (code) |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Algonauts 2025 competition | rank | 1st place |  |
-| Whole-brain response prediction | mean Pearson r | ≈0.215 | averaged across subjects |
+| Algonauts 2025 (out-of-distribution films) | rank / mean Pearson r | 1st of 263 teams / 0.2146 | Runner-up 0.2096; mean of four subjects |
+| Friends season 7 (in-distribution) | mean Pearson r | 0.3195 |  |
+| Noise-ceiling normalized | normalized Pearson r | 0.54 ± 0.1 | ~54% of explainable variance across parcels |
+| Modality ablation | encoding score | text 0.22 / audio 0.24 / video 0.25 / text+video 0.30 / trimodal 0.31 | Per-subject training 0.29; without transformer 0.23 |
 
 </details>
 
@@ -794,6 +1138,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | survival prediction, radiotherapy benefit stratification |
 | **Modalities** | contrast-enhanced CT, histopathology (WSI), clinical features |
 | **Code** | [github.com/yyyhd/MDLM](https://github.com/yyyhd/MDLM) (bare repo, no README/documentation as of check; no weights found) |
+| **Weights** | Not released |
+| **License** | None stated (no LICENSE file in the repository) |
 
 **Reported performance**
 
@@ -817,12 +1163,14 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | | |
 | --- | --- |
 | **Parameters** | Not disclosed |
-| **Backbone** | CTransPath (Swin Transformer) tile encoder plus a transformer text encoder, combined via tensor fusion into a transformer regression head |
+| **Backbone** | CTransPath (Swin Transformer) tile encoder plus a fine-tuned PathologyBERT text encoder, combined via tensor fusion into a transformer regression head |
 | **Pre-training** | self-supervised (tiles), supervised regression<br>The CTransPath tile encoder is used via its own externally self-supervised pretraining; Orpheus's own tensor-fusion and regression head are trained supervised, directly regressing the Oncotype DX Recurrence Score from paired WSI tiles and synoptic pathology-report text. |
 | **Training data** | Three-institution cohort with two external validation sets<br>**6,172–6,203** cases across 3 institutions · external: **452** and **575** cases |
 | **Downstream tasks** | recurrence-score regression, high-risk classification, recurrence risk stratification |
 | **Modalities** | histopathology (WSI), synoptic pathology text reports |
 | **Code** | [github.com/kmboehm/orpheus](https://github.com/kmboehm/orpheus) (checkpoints saved during training are local training outputs only; no pretrained weights released) |
+| **Weights** | Not released (only an auxiliary visualisation GAN is posted at [synapse.org/breastGAN](https://www.synapse.org/breastGAN)) |
+| **License** | Custom MSK "Orpheus Terms of Use": academic, non-commercial use only; no redistribution or clinical use |
 
 **Reported performance**
 
@@ -853,13 +1201,16 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Modalities** | multi-phase pre-operative CT, linked to pathology and survival/outcome labels |
 | **Code** | [github.com/shuowang26/renal-mass-ai](https://github.com/shuowang26/renal-mass-ai) |
 | **Weights** | Available on request, subject to a non-commercial research agreement (not a public download) |
+| **License** | Apache-2.0 (code); weights under a separate non-commercial agreement |
 
 **Reported performance**
 
 | Benchmark | Metric | Value | Note |
 | --- | --- | --- | --- |
-| Malignancy prediction (prospective set) | AUC | 0.871 | beat the average of 7 radiologists |
-| Aggressiveness prediction | AUC | 0.783 |  |
+| Malignancy, internal / external / prospective / TCIA test | AUC | 0.898 / 0.853 / 0.871 / 0.881 | n = 598 / 561 / 610 / 388; outperformed the R.E.N.A.L. nephrometry nomogram and a radiomics model |
+| Malignancy vs. 7 radiologists (prospective set) | operating points | better than 6 of 7 | At the radiologists' average sensitivity, specificity exceeded their average; no radiologist AUC reported |
+| Aggressiveness, internal / external / prospective / TCIA test | AUC | 0.792 / 0.763 / 0.783 / 0.755 |  |
+| AI-predicted aggressive vs. indolent, external test (multivariable, adjusted for TNM and ISUP grade) | HR (DSS / RFS / OS) | 5.80 / 3.78 / 4.31 | Univariate 20.61 / 9.69 / 13.19 |
 
 </details>
 
@@ -880,6 +1231,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | treatment response prediction, PFS/OS risk stratification |
 | **Modalities** | CT (lesion-annotated), histopathology (HER2 IHC score), clinical/radiology/pathology reports |
 | **Code** | [github.com/czifan/MuMo](https://github.com/czifan/MuMo) (bare repo, no README/documentation as of check; no weights found) |
+| **Weights** | Not released |
+| **License** | None stated (no LICENSE file in the repository) |
 
 **Reported performance**
 
