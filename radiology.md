@@ -4,7 +4,7 @@ CT, MRI, X-ray and fMRI foundation models.
 
 **Maintainer:** @Sumin Kim · [Judy Lyu](https://github.com/judylyu) 
 
-**66 entries** · **Last updated: 202612** · [Back to index](README.md)
+**68 entries** · **Last updated: 202612** · [Back to index](README.md)
 
 ## CT
 
@@ -13,6 +13,7 @@ Click a model to expand its record.
 | Date | Model | Venue | Model size | Training data | Pre-training | Downstream tasks |
 | --- | --- | --- | --- | --- | --- | --- |
 | 202612 | [ULTRA](#model-ultra-202612) | arXiv | 307M (ViT-L enc.) | not stated (CT–report + X-ray–report pairs) | DINOv3, vision-language | classification, retrieval, report generation |
+| 202611 | [Jolia 2](#model-jolia-2-202611) | arXiv | 77M (Hiera-CT) | none (58.4K CT–report pairs) | MaTIS, vision-language, self-supervised | classification, segmentation, retrieval |
 | 202611 | [FORA](#model-fora-202611) | arXiv | 31B (report writer) | none (305K CT exams) | DINO, iBOT, contrastive, MIL | classification, localization, report generation |
 | 202611 | [VoxForge](#model-voxforge-202611) | arXiv | _not published_ | 235K MRI/CT volumes | self-supervised | segmentation, classification, registration |
 | 202611 | [HoloCT](#model-holoct-202611) | arXiv | 4B / 8B | none (196K CT scans) | vision-language, instruction tuning | segmentation, screening, VQA, report generation |
@@ -23,7 +24,7 @@ Click a model to expand its record.
 | 202608 | [LiON](#model-lion-202608) | Nat. Med. | _n/a_ | 6.4K patients | _n/a_ | classification, segmentation |
 | 202607 | [OrganLens](#model-organlens-202607) | arXiv | _not published_ | not stated (organ-conditioned CT) | self-supervised | classification, retrieval, prognosis |
 | 202607 | [NeuroVFM](#model-neurovfm-202607) | Nat. Med. | 85.8M | 5.24M volumes | JEPA | classification, report generation, retrieval +2 |
-| 202606 | [Jolia](#model-jolia-202606) | arXiv | _not published_ | none (74.4K CT–report pairs) | contrastive, vision-language | classification, report generation, retrieval |
+| 202606 | [Jolia](#model-jolia-202606) | arXiv | 21.8M (Atlas enc.) | none (74.4K CT–report pairs) | contrastive, vision-language | classification, report generation, retrieval |
 | 202606 | [RadGrounder](#model-radgrounder-202606) | arXiv | _not published_ | none (1.2M 2D image–text pairs) | vision-language, grounding | report generation, VQA, detection, segmentation |
 | 202606 | [CoralBay](#model-coralbay-202606) | arXiv | _not published_ | 11K CT volumes | DINO, self-distillation | classification, segmentation |
 | 202606 | [TAMP](#model-tamp-202606) | Nat. Commun. | _not published_ | none (10.8M simulated CT images) | self-supervised | enhancement |
@@ -53,6 +54,7 @@ Click a model to expand its record.
 | 202508 | [Curia](#model-curia-202508) | arXiv | 86M | none (228M DICOM slices) | DINOv2 | General-purpose multimodal radiology representation learning |
 | 202507 | [Percival](#model-percival-202507) | medRxiv | 22M (DeiT-S enc.) | none (403K volume–report pairs) | InfoNCE, contrastive | retrieval, classification, prognosis |
 | 202503 | [FratMAE](#model-fratmae-202503) | arXiv | 86M (ViT-B) | 1.3K PET/CT volumes | MAE | segmentation, classification |
+| 202501 | [fVLM](#model-fvlm-202501) | ICLR 2025 | 86M (ViT-B enc.) | none (272K CT scans from 69K patients) | contrastive, vision-language | classification |
 | 202501 | [CT-FM](#model-ct-fm-202501) | arXiv | 77.8M | 148K CT volumes | SimCLR | segmentation, triage, retrieval |
 | 202501 | [3DINO](#model-3dino-202501) | arXiv | 307M (ViT-L) | ~100K volumes | 3DINO, self-supervised | classification, segmentation |
 
@@ -73,6 +75,27 @@ Click a model to expand its record.
 | **Training data** | Paired CT–report and chest X-ray–report corpora; the aggregate number of training studies is not stated in the abstract. |
 | **Downstream tasks** | `classification`, `retrieval`, `report generation`<br>Cross-modal retrieval, abnormality classification and radiology report generation for CT and chest X-ray. |
 | **Modalities** | `CT`, `X-ray`, `text` |
+
+</details>
+
+<a id="model-jolia-2-202611"></a>
+<details>
+<summary><b>Jolia 2</b> — Jolia 2: reconciling vision-language alignment and dense visual learning for 3D CT foundation models <i>(arXiv 202611)</i></summary>
+
+**[Jolia 2: Reconciling Vision-Language Alignment and Dense Visual Learning for 3D CT Foundation Models](https://arxiv.org/abs/2611.38128)**
+
+*arXiv* · 202611 · [arXiv:2611.38128](https://arxiv.org/abs/2611.38128)
+
+| | |
+| --- | --- |
+| **Parameters** | 77M |
+| **Parameter note** | Approximately 77M parameters for the Hiera-CT visual encoder; the frozen Qwen3-Embedding-8B text encoder is excluded. |
+| **Backbone** | Hiera-CT hierarchical 3D encoder and Qwen3-Embedding-8B text encoder |
+| **Pre-training** | `MaTIS`, `vision-language`, `self-supervised`<br>Masks, Text and Image Self-supervision combines global and organ-level report alignment, iBOT, Dense Barlow Twins, finding-label supervision, query grounding and patch-level segmentation. Automatically generated organ masks are training targets only and are not required at inference. |
+| **Training data** | CT-RATE, INSPECT and Stanford abdominal CT<br>**58,379** CT–report pairs · **252** report-derived finding labels |
+| **Downstream tasks** | `classification`, `segmentation`, `retrieval`, `localization`<br>Finding and zero-shot classification, image–text retrieval, organ-query localization and frozen or fine-tuned segmentation across 13 datasets. |
+| **Modalities** | `CT`, `text` |
+| **Availability** | The paper states that weights will be released; no official Jolia 2 checkpoint was public as of 2026-12-14. |
 
 </details>
 
@@ -216,8 +239,9 @@ Click a model to expand its record.
 | **Training data** | Contrast-enhanced abdominal CT<br>**424,911** examinations · **15,000,000** anatomy-wise image–text pairs |
 | **Downstream tasks** | `classification`<br>Generalist diagnosis across 18 anatomical structures and 146 imaging findings. |
 | **Modalities** | `CT`, `text` |
-| **Code** | [doi.org/10.5281/zenodo.21271172](https://doi.org/10.5281/zenodo.21271172) |
-| **Weights** | [huggingface.co/radar-generalist/RADAR](https://huggingface.co/radar-generalist/RADAR) |
+| **Code** | [github.com/alibaba-damo-academy/damo-radar](https://github.com/alibaba-damo-academy/damo-radar) |
+| **Weights** | [huggingface.co/Alibaba-DAMO-Academy/RADAR](https://huggingface.co/Alibaba-DAMO-Academy/RADAR) |
+| **Data and results** | [doi.org/10.5281/zenodo.21271172](https://doi.org/10.5281/zenodo.21271172) |
 
 </details>
 
@@ -272,10 +296,11 @@ Click a model to expand its record.
 | **Parameter note** | 85.8M is the released ViT-Base encoder; the paper also reports a ViT-Small variant with 21.7M parameters. Diagnostic heads and the findings LLM are separate. |
 | **Backbone** | 3D vision transformer |
 | **Pre-training** | `JEPA`<br>Volumetric joint-embedding predictive pretraining. |
-| **Training data** | CT and MRI neuroimaging<br>**5,240,000** volumes |
+| **Training data** | CT and MRI neuroimaging from more than 20 years of routine clinical care<br>**5,240,000** volumes · **566,915** studies |
 | **Downstream tasks** | `classification`, `report generation`, `retrieval`, `triage`, `registration`<br>Generalist health-system neuroimaging. |
 | **Modalities** | `CT`, `MRI` |
 | **Code** | [github.com/MLNeurosurg/neurovfm](https://github.com/MLNeurosurg/neurovfm) |
+| **Weights** | [huggingface.co/collections/mlinslab/neurovfm](https://huggingface.co/collections/mlinslab/neurovfm)<br>ViT encoder, findings LLM and diagnostic heads for 74 MRI and 82 CT diagnoses; some files require institutional-email approval. |
 
 </details>
 
@@ -289,11 +314,14 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Backbone** | Atlas 3D image encoder with Clinical Longformer text encoding and concept queries |
+| **Parameters** | 21.8M (Atlas encoder) |
+| **Parameter note** | The released MultiModalAtlas visual encoder has approximately 21.8M parameters; the frozen Qwen3-Embedding-8B text encoder and approximately 0.6M-parameter concept-query pooling stack are separate. |
+| **Backbone** | MultiModalAtlas 3D image encoder, Qwen3-Embedding-8B text encoder and 102 concept queries |
 | **Pre-training** | `contrastive`, `vision-language`<br>ConQuer augments global CLIP alignment with 102 anatomy-specific image–report contrastive objectives learned without masks or spatial labels. |
 | **Training data** | CT-RATE, INSPECT and Merlin-Abd-CT chest and abdominal CT<br>**74,434** volume–report pairs |
 | **Downstream tasks** | `classification`, `report generation`, `retrieval`<br>Finding classification, cross-center transfer, radiology report generation and image–text retrieval. |
 | **Modalities** | `CT`, `text` |
+| **Weights** | [huggingface.co/raidium/Jolia](https://huggingface.co/raidium/Jolia) |
 
 </details>
 
@@ -870,6 +898,28 @@ Click a model to expand its record.
 | **Training data** | AutoPET III whole-body PET/CT<br>**1,292** volumes |
 | **Downstream tasks** | `segmentation`, `classification`<br>Lesion segmentation and Hodgkin lymphoma staging on GHSG PET/CT. |
 | **Modalities** | `PET`, `CT`, `text` |
+
+</details>
+
+<a id="model-fvlm-202501"></a>
+<details>
+<summary><b>fVLM</b> — Large-scale and fine-grained vision-language pre-training for enhanced CT image understanding <i>(ICLR 2025 202501)</i></summary>
+
+**[Large-scale and Fine-grained Vision-Language Pre-training for Enhanced CT Image Understanding](https://proceedings.iclr.cc/paper_files/paper/2025/hash/3c3b120aae631df27fcd6f94e26615c0-Abstract-Conference.html)**
+
+*ICLR 2025* · 202501 · [arXiv:2501.14548](https://arxiv.org/abs/2501.14548)
+
+| | |
+| --- | --- |
+| **Parameters** | 86M (ViT-B encoder) |
+| **Parameter note** | 86M is the standard ViT-Base visual encoder count; the BiomedVLP-CXR-BERT text encoder, anatomy-query attention and projection layers are separate. |
+| **Backbone** | 3D ViT-Base image encoder and BiomedVLP-CXR-BERT text encoder |
+| **Pre-training** | `contrastive`, `vision-language`<br>Fine-grained anatomy-level CT–report alignment with mask-guided organ queries and dual false-negative reduction for normal and similarly abnormal cases. |
+| **Training data** | MedVL-CT69K<br>**272,124** CT scans from **69,086** patients with associated reports |
+| **Downstream tasks** | `classification`<br>Zero-shot diagnosis across 54 diseases and 15 anatomical regions, with additional evaluation on CT-RATE and Rad-ChestCT. |
+| **Modalities** | `CT`, `text` |
+| **Code** | [github.com/alibaba-damo-academy/fvlm](https://github.com/alibaba-damo-academy/fvlm) |
+| **Weights** | CT-RATE pretrained checkpoint released through the official repository. |
 
 </details>
 
