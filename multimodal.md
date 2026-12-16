@@ -4,7 +4,7 @@ Cross-modal health models without a single dominant biomedical domain.
 
 **Maintainer:** @Yeonwoo Seo ([Homepage](https://yws0322.github.io/) / [LinkedIn](https://www.linkedin.com/in/yeonwoo-seo-8950372bb/) / [GitHub](https://github.com/yws0322))
 
-**41 entries** · **Last updated: 202612** · [Back to index](README.md)
+**38 entries** · **Last updated: 202612** · [Back to index](README.md)
 
 ## Paper overview
 
@@ -13,8 +13,6 @@ Click a model name to jump to its expandable record. A dash (—) in any field, 
 | Date | Model | Venue | Model Size | Modalities | Pre-training | Downstream Tasks |
 | --- | --- | --- | --- | --- | --- | --- |
 | 202612 | [Ontology-Guided Chest CT FM](#model-ontology-chest-ct-fm-202612) | arXiv | — | 3D chest CT + radiology report text | vision-language contrastive, LoRA on frozen encoders | zero-shot finding detection, clinical characterization +1 |
-| 202612 | [GABI](#model-gabi-202612) | Med. Image Anal. | ~56.0M | Structural MRI slices + clinical tabular data (demographics, APOE4, CSF, PET-derived values, cognitive scores) | BYOL-initialized image encoder, supervised + image–tabular contrastive, gate fine-tuning | AD/MCI classification, CDR staging, autism detection, glioma grading +1 |
-| 202611 | [MultiTIPS Framework](#model-multitips-202611) | Med. Image Anal. | — | Portal-venous CT (deep features + radiomics) + clinical tabular data | frozen 3D CT encoder, staged supervised multi-task training | survival, portal pressure regression, hepatic encephalopathy, segmentation |
 | 202611 | [VirTues-M2](#model-virtues-m2-202611) | arXiv | ~322M | H&E histopathology + multiplex spatial proteomics (+ protein sequence) | self-supervised, multimodal iBOT + DINO | tissue phenotyping, panoptic cell segmentation +3 |
 | 202611 | [STAT](#model-stat-202611) | arXiv | 0.65M trained (frozen encoders) | 3D CT + radiology report text | frozen encoders, supervised linear head on report-derived weak labels | zero-shot finding classification, localization |
 | 202611 | [Sage-Med](#model-sage-med-202611) | arXiv | 35B (3B activated) | Medical images + text | continual pretraining, mid-training, staged SFT, adaptive RL | medical VQA, report generation +2 |
@@ -23,7 +21,6 @@ Click a model name to jump to its expandable record. A dash (—) in any field, 
 | 202611 | [Multimodal MoE Asthma Biomarker](#model-asthma-moe-202611) | npj Digit. Med. | 362,679 trained (frozen encoders) | Voice (sustained vowel + reading passage) + clinical/demographic variables | frozen encoders (BYOL-A, Whisper), supervised mixture-of-experts | self-reported asthma identification |
 | 202611 | [THREADS](#model-threads-202611) | Nat. Cancer | 11.3M slide encoder (+ frozen CONCHv1.5 ViT-L) | H&E WSI + bulk RNA-seq + targeted DNA panel | multimodal contrastive, slide–molecular InfoNCE | subtyping, mutation prediction +4 |
 | 202611 | [MyoECG](#model-myoecg-202611) | arXiv | — | 12-lead ECG + cardiac MRI (CMR used in pretraining only) | cross-modal teacher-student alignment, CMR-phenotype guided | cardiomyopathy detection, subtype classification +1 |
-| 202610 | [DP-VIB](#model-dp-vib-202610) | Med. Image Anal. | — | H&E whole-slide images + bulk RNA-seq (pathway tokens) | VIB-derived prototype priors, then Cox + contrastive fusion training | pan-cancer survival prediction, NSCLC subtyping |
 | 202610 | [MedVTok](#model-medvtok-202610) | arXiv | — | 2D images + 3D volumes across 9 medical imaging modalities | slice differential regularization + multi-expert representation alignment | classification, retrieval, segmentation, synthesis, VQA, report generation |
 | 202610 | [EchoChat](#model-echochat-202610) | arXiv | — | Echocardiography video + text (reports/instructions) | instruction tuning with chain-of-thought visual grounding | condition recognition, quantification, report co-generation |
 | 202610 | [MedGemma](#model-medgemma-202610) | Nat. Med. | 4B / 27B (+ ~400M vision encoder) | Chest X-ray, dermatology, histopathology, retinal, CT, MRI, ultrasound + medical text | continued pretraining then post-training on medical tasks | image classification, VQA, report generation, agentic reasoning +1 |
@@ -88,73 +85,6 @@ Click a model to expand its record.
 | Clinical attribute characterization (LCS / diagnostic) | mean categorical AUC | 0.726 / 0.741 | vs. 0.606 / 0.617 for NV-Reason-CT |
 | CT-RATE (frozen-encoder probing) | mean AUC | 0.882 | vs. 0.871 for FlexiCT and for NV-Reason-CT native VQA |
 | Cholecystectomy detection | AUC | 0.993 | vs. 0.815 for RADAR+ |
-
-</details>
-
-<a id="model-gabi-202612"></a>
-<details>
-<summary><b>GABI</b> — Vision-Language-guided Granularity Alignment and balanced fusion for multimodal brain data <i>(Med. Image Anal. 202612)</i></summary>
-
-**[Vision-Language-guided Granularity Alignment and balanced fusion for multimodal brain data](https://doi.org/10.1016/j.media.2026.104423)**
-
-*Medical Image Analysis* · 202612 (published 2026-12-08) · Yinuo Zhang & Cong Cong · [doi:10.1016/j.media.2026.104423](https://doi.org/10.1016/j.media.2026.104423)
-
-| | |
-| --- | --- |
-| **Parameters** | 56.0M total (56,013,635) |
-| **Backbone** | ResNet-50 image encoder (2,048-d) over 128×128 2D slices from the axial, coronal and sagittal planes; a transformer tabular encoder adapted from TIP (512-d); two-layer MLP heads projecting both into a shared 128-d space; a hypergraph module (HCRL) over tabular feature nodes with intra-patient hyperedges and inter-patient top-8 cosine-similarity hyperedges; sigmoid channel-wise modality gates and [CLS]-token cross-attention fusion with a linear classifier. A frozen Qwen2.5-VL labels each slice with structured anatomical attributes (e.g. hippocampus/ventricle visibility, orientation) that are appended as extra tabular columns. |
-| **Pre-training** | self-supervised initialization, supervised + image–tabular contrastive, gate fine-tuning<br>The image encoder is initialized by BYOL self-supervised pretraining. Stage 1 trains jointly on a learnable-weighted sum of cross-entropy and a symmetric image-to-tabular contrastive loss (temperature 0.1, batch 256). Stage 2 freezes both encoders and fine-tunes only the modality gates with a logit-margin term plus an L2 penalty on the gap between the two gates, to balance the modalities. Qwen2.5-VL is used frozen for inference-only attribute generation, with discrete attributes scaled by its confidence; subject-level predictions average slice-level softmax outputs. |
-| **Training data** | Five public cohorts, each split 7:2:1 by patient: ADNI (1,762 subjects, 47,054 slices), OASIS-1 (201, 14,010), ABIDE I (652, 46,166), AIBL (1,297, 84,500) and MU-Glioma-Post (200, 31,126); uninformative slices are removed by intensity, background and variance filters<br>**4,112** subjects · **222,856** slices · **5** cohorts |
-| **Downstream tasks** | AD/MCI classification, CDR staging, autism detection, glioma grading, zero-shot cross-cohort transfer<br>CN/MCI/AD three-class classification on ADNI and AIBL; CDR 0/0.5/1 classification on OASIS-1; autism vs. typically developing controls on ABIDE I; high- vs. low-grade glioma on MU-Glioma-Post; zero-shot transfer from ADNI to AIBL and OASIS-1. |
-| **Modalities** | T1-weighted structural MRI (2D slices, three planes), clinical tabular data (demographics, APOE4 genotype, CSF Aβ/tau/p-tau, FDG/AV45 PET-derived values, cognitive scores; IDH1/2 and MGMT for glioma), vision-language-model-generated slice attributes |
-| **Code** | [github.com/Catrin-baze/GABI](https://github.com/Catrin-baze/GABI) |
-| **Weights** | — |
-| **License** | — |
-
-**Reported performance**
-
-| Benchmark | Metric | Value | Note |
-| --- | --- | --- | --- |
-| ADNI (CN/MCI/AD) | balanced accuracy / F1 / AUC | 71.67% / 70.80% / 85.46 | Best 3D baseline HyperFusion 67.27% / 65.88% / 86.62 (higher AUC); best 2D baseline DAFT BA 63.94%; mean of 5 seeds |
-| AIBL (CN/MCI/AD) | balanced accuracy / AUC | 65.93% / 86.77 | Flex-MoE BA 64.08% |
-| OASIS-1 (CDR staging) | balanced accuracy | 63.50% | HyperFusion 61.77%; McNemar p = 1.0 on 20 test patients |
-| ABIDE I (ASD vs. TC) | balanced accuracy | 59.20% | Flex-MoE 58.12% |
-| MU-Glioma-Post (HGG vs. LGG) | balanced accuracy / AUC | 74.86% / 90.58 | STiL BA 73.12% |
-| ADNI → AIBL zero-shot transfer | balanced accuracy / AUC | 60.72% / 82.35 | No training on the target cohort |
-| Compute | GFLOPs | 3.03 | vs. 325.7 for a 3D ResNet-50 |
-
-</details>
-
-<a id="model-multitips-202611"></a>
-<details>
-<summary><b>MultiTIPS Framework</b> — Post-TIPS prediction via multimodal interaction: A multi-center dataset and framework for survival, complication, and portal pressure assessment <i>(Med. Image Anal. 202611)</i></summary>
-
-**[Post-TIPS prediction via multimodal interaction: A multi-center dataset and framework for survival, complication, and portal pressure assessment](https://doi.org/10.1016/j.media.2026.104396)**
-
-*Medical Image Analysis* · 202611 (published 2026-11-24) · Junhao Dong & Zhicheng Zhao · [doi:10.1016/j.media.2026.104396](https://doi.org/10.1016/j.media.2026.104396)
-
-| | |
-| --- | --- |
-| **Model** | No single model name stated; the framework accompanies the MultiTIPS dataset (its segmentation component is named DSDA-MT) |
-| **Parameters** | — |
-| **Backbone** | Portal-vein segmentation by either DSDA-MT (DeepLabV3+ with ResNet-101, Mean Teacher with UniMatch dual-stream strong augmentation) or a MedSAM2-style fine-tuned SAM2-Tiny (Hiera encoder, box prompts); a frozen MedicalNet 3D ResNet-50 extracting 1,280-d voxel features (blocks 1 and 3); 1,595 PyRadiomics features in 103 groups and 5 clinical groups, each embedded by two-layer SNNs (d=256); radiomics–deep feature interaction through Sinkhorn optimal-transport co-attention with global attention pooling (MGRA), an orthogonality-based disentanglement module with a dynamic mask (POD), per-stream transformer encoders, clinical-guided OT co-attention (CGPE), and three MLP prediction heads. |
-| **Pre-training** | frozen 3D CT encoder, staged supervised multi-task training<br>No new large-scale pretraining; the MedicalNet 3D ResNet-50 is used frozen. Segmentation: DSDA-MT is first trained fully supervised on 3D-IRCADB portal-vein labels, then semi-supervised with Dice plus weak-to-strong consistency on EMA-teacher pseudo-labels (confidence threshold rising from 0.8 to 0.95; SGD, 200 epochs); the MedSAM2 variant fine-tunes the image encoder and mask decoder with Dice + cross-entropy, prompt encoder frozen (AdamW, 100 epochs). Prognosis: stage I jointly trains the fusion backbone and survival head with a discrete-time NLL survival loss plus 0.1× orthogonality loss (20 epochs); stage II freezes the backbone, trains the portal-pressure head with an L2 loss on the pressure-gradient change, then the hepatic-encephalopathy head with NLL (20 epochs each; Adam, lr 2e-4, batch 1). |
-| **Training data** | MultiTIPS, a new public multi-center dataset from 3 Chinese centers: internal Nanfang Hospital cohort (n=306, 5-fold cross-validation; 32 with voxel-level labels) and external Guangzhou (n=27) + Guangxi (n=110) test cohorts. Each patient has four-phase CT, three-structure masks, clinical features and five outcomes (only the portal-venous phase is used); 3D-IRCADB is used only for segmentation pretraining<br>**443** patients · **3** centers · **137** external test patients |
-| **Downstream tasks** | survival prediction, portal pressure regression, hepatic encephalopathy prediction, segmentation<br>Overall-survival prediction, post-TIPS portal pressure gradient (PPG) regression, overt hepatic encephalopathy (OHE)-free survival prediction, portal-vein segmentation, and Kaplan–Meier risk stratification. |
-| **Modalities** | portal-venous-phase CT (deep voxel features + radiomics of the segmented portal vein), structured clinical data (baseline information, pressure indicators, blood and biochemistry labs, Child-Pugh/MELD/FIPS scores, prior procedures) |
-| **Code** | [github.com/djh-dzxw/TIPS_master](https://github.com/djh-dzxw/TIPS_master) (dataset and code) |
-| **Weights** | — |
-| **License** | — |
-
-**Reported performance**
-
-| Benchmark | Metric | Value | Note |
-| --- | --- | --- | --- |
-| Overall survival, internal 5-fold | C-index | 0.7178 (MedSAM2) / 0.7060 (DSDA-MT) | Best trimodal baselines HSFSurv 0.6930, SlotSPE 0.6845 |
-| Overall survival, external test | C-index | 0.6891 (95% CI 0.584–0.797) | MedSAM2 segmentation; LD-CVAE 0.6676. DSDA-MT variant 0.6711 vs. SlotSPE 0.6449 |
-| Portal pressure gradient regression | MAE / RMSE | 2.766 / 3.541 internal; 2.985 / 3.859 external | MedSAM2 segmentation |
-| OHE-free survival | C-index | 0.6802 internal / 0.6686 external | Ablation baseline 0.6332 |
-| Portal-vein segmentation | Dice | 91.32% (MedSAM2, box prompts) / 79.53% (DSDA-MT) | Next-best semi-supervised DDFP 78.54%; supervised-only 71.41% |
 
 </details>
 
@@ -409,38 +339,6 @@ Click a model to expand its record.
 | FCCCH internal subtype classification | macro AUROC | 0.941 | DCM 0.949, HCM 0.959, RCM 0.914; external macro AUROC 0.759-0.912 |
 | Six-cardiologist reader study (FCCCH-RS, 403 ECGs) | sensitivity / specificity change | +0.109 / +0.056 | With MyoECG assistance; sensitivity 0.569 to 0.678 |
 | UK Biobank genetic analysis (n=41,128) | genetic correlation with cardiomyopathy | 0.409 | DCM 0.371; four genome-wide significant loci; 69 associated plasma proteins. Fell to 0.131 (not significant) after adjusting for 27 CMR traits. |
-
-</details>
-
-<a id="model-dp-vib-202610"></a>
-<details>
-<summary><b>DP-VIB</b> — Learning discriminative prototypes via Variational Information Bottleneck for multimodal cancer survival prediction <i>(Med. Image Anal. 202610)</i></summary>
-
-**[Learning discriminative prototypes via Variational Information Bottleneck for multimodal cancer survival prediction](https://doi.org/10.1016/j.media.2026.104361)**
-
-*Medical Image Analysis* · 202610 (published 2026-10-26) · Zhiyong Tan & Chunhou Zheng · [doi:10.1016/j.media.2026.104361](https://doi.org/10.1016/j.media.2026.104361)
-
-| | |
-| --- | --- |
-| **Parameters** | — |
-| **Backbone** | Frozen UNI patch encoder over 20× non-overlapping tiles (CLAM tissue segmentation); attention-based MIL pooling feeding a Gaussian latent encoder (variational information bottleneck); a GMM-based probabilistic prototype module (K=16, EM soft assignment); pathway tokens from a learnable non-linear projection of 50 MSigDB Hallmark gene sets (4,241 genes); a 9-layer tri-branch transformer histology–genomics encoder with learnable fusion tokens; a joint-attention cross-modal fusion module over prototype and pathway tokens; a linear Cox risk head. |
-| **Pre-training** | VIB-derived prototype priors, Cox + contrastive fusion<br>Stage I trains a survival-supervised variational information bottleneck (NLL survival loss plus β·KL to a standard normal prior, β = 1e-4), then fits a K-component GMM to the training-set posterior means; these global context priors initialize the patch-level prototype GMM in place of the usual K-means. Stage II refines the prototypes and trains multimodal fusion with Cox negative partial log-likelihood plus a symmetric InfoNCE loss (learnable temperature) aligning each patient's pooled histology and genomic vectors. UNI is used as a pretrained feature extractor, with no further large-scale pretraining. AdamW with cosine decay, lr 1e-4, weight decay 1e-5, 50 epochs, batch 64. |
-| **Training data** | Five TCGA cohorts with site-stratified 5-fold cross-validation: BLCA (359), BRCA (868), LUAD (412), STAD (318), KIRC (340); RNA-seq from UCSC Xena (log RPM); auxiliary NSCLC subtyping trained on TCGA-NSCLC and tested zero-shot on CPTAC-NSCLC<br>**2,297** patients · **5** TCGA cohorts · **50** Hallmark pathways |
-| **Downstream tasks** | survival prediction, risk stratification, subtype classification<br>Survival risk prediction across five cancer types, Kaplan–Meier risk stratification with log-rank tests, NSCLC subtype classification with external CPTAC validation, and interpretability analyses (prototype–pathway association, integrated gradients, pathway ablation). |
-| **Modalities** | H&E whole-slide images, bulk RNA-seq gene expression (Hallmark pathway tokens) |
-| **Code** | — |
-| **License** | — |
-
-**Reported performance**
-
-| Benchmark | Metric | Value | Note |
-| --- | --- | --- | --- |
-| Survival, 5 TCGA cohorts (mean) | C-index | 0.697 | MMP 0.675, HDMoE 0.653 |
-| Per cohort: BLCA / STAD / LUAD / BRCA / KIRC | C-index | 0.668 / 0.644 / 0.654 / 0.764 / 0.756 |  |
-| 10 matched seeds, overall | C-index | 0.683 ± 0.010 | MMP 0.662 ± 0.007; paired Wilcoxon p = 0.00195 |
-| Prototype initialization ablation | mean C-index | 0.697 (VIB) / 0.646 (K-means) / 0.643 (random) |  |
-| NSCLC subtyping, TCGA / external CPTAC zero-shot | balanced accuracy | 0.956 / 0.942 | Best baselines MMP 0.945 / SurvPath 0.937 |
-| Histology-only variant DP-VIB (P) | mean C-index | 0.643 | PANTHER 0.636 |
 
 </details>
 
