@@ -8,7 +8,7 @@ Cross-modal health models without a single dominant biomedical domain.
 
 ## Paper overview
 
-Click a model name to jump to its expandable record. A dash (—) means the value has not been confirmed from the paper or an official release.
+Click a model name to jump to its expandable record. A dash (—) in any field, in the overview table or a detail record, means the value is not stated in the paper or an official release.
 
 | Date | Model | Venue | Model Size | Modalities | Pre-training | Downstream Tasks |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -24,8 +24,8 @@ Click a model name to jump to its expandable record. A dash (—) means the valu
 | 202611 | [THREADS](#model-threads-202611) | Nat. Cancer | 11.3M slide encoder (+ frozen CONCHv1.5 ViT-L) | H&E WSI + bulk RNA-seq + targeted DNA panel | multimodal contrastive, slide–molecular InfoNCE | subtyping, mutation prediction +4 |
 | 202611 | [MyoECG](#model-myoecg-202611) | arXiv | — | 12-lead ECG + cardiac MRI (CMR used in pretraining only) | cross-modal teacher-student alignment, CMR-phenotype guided | cardiomyopathy detection, subtype classification +1 |
 | 202610 | [DP-VIB](#model-dp-vib-202610) | Med. Image Anal. | — | H&E whole-slide images + bulk RNA-seq (pathway tokens) | VIB-derived prototype priors, then Cox + contrastive fusion training | pan-cancer survival prediction, NSCLC subtyping |
-| 202610 | [MedVTok](#model-medvtok-202610) | arXiv | Not disclosed | 2D images + 3D volumes across 9 medical imaging modalities | slice differential regularization + multi-expert representation alignment | classification, retrieval, segmentation, synthesis, VQA, report generation |
-| 202610 | [EchoChat](#model-echochat-202610) | arXiv | Not disclosed | Echocardiography video + text (reports/instructions) | instruction tuning with chain-of-thought visual grounding | condition recognition, quantification, report co-generation |
+| 202610 | [MedVTok](#model-medvtok-202610) | arXiv | — | 2D images + 3D volumes across 9 medical imaging modalities | slice differential regularization + multi-expert representation alignment | classification, retrieval, segmentation, synthesis, VQA, report generation |
+| 202610 | [EchoChat](#model-echochat-202610) | arXiv | — | Echocardiography video + text (reports/instructions) | instruction tuning with chain-of-thought visual grounding | condition recognition, quantification, report co-generation |
 | 202610 | [MedGemma](#model-medgemma-202610) | Nat. Med. | 4B / 27B (+ ~400M vision encoder) | Chest X-ray, dermatology, histopathology, retinal, CT, MRI, ultrasound + medical text | continued pretraining then post-training on medical tasks | image classification, VQA, report generation, agentic reasoning +1 |
 | 202610 | [EVLF-FM](#model-evlf-fm-202610) | Nat. Med. | ~9B | Medical images (11 modalities, 6 specialties) + clinical text | supervised fine-tuning then GRPO reinforcement fine-tuning | diagnosis/classification, VQA, visual grounding, reasoning |
 | 202610 | [B-RAD](#model-b-rad-202610) | npj Digit. Med. | — | Breast ultrasound images + clinical reports (text) | cross-modal retrieval-augmented alignment | biopsy-triage classification, BI-RADS assessment, lesion localization |
@@ -136,7 +136,7 @@ Click a model to expand its record.
 | | |
 | --- | --- |
 | **Model** | No single model name stated; the framework accompanies the MultiTIPS dataset (its segmentation component is named DSDA-MT) |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Portal-vein segmentation by either DSDA-MT (DeepLabV3+ with ResNet-101, Mean Teacher with UniMatch dual-stream strong augmentation) or a MedSAM2-style fine-tuned SAM2-Tiny (Hiera encoder, box prompts); a frozen MedicalNet 3D ResNet-50 extracting 1,280-d voxel features (blocks 1 and 3); 1,595 PyRadiomics features in 103 groups and 5 clinical groups, each embedded by two-layer SNNs (d=256); radiomics–deep feature interaction through Sinkhorn optimal-transport co-attention with global attention pooling (MGRA), an orthogonality-based disentanglement module with a dynamic mask (POD), per-stream transformer encoders, clinical-guided OT co-attention (CGPE), and three MLP prediction heads. |
 | **Pre-training** | frozen 3D CT encoder, staged supervised multi-task training<br>No new large-scale pretraining; the MedicalNet 3D ResNet-50 is used frozen. Segmentation: DSDA-MT is first trained fully supervised on 3D-IRCADB portal-vein labels, then semi-supervised with Dice plus weak-to-strong consistency on EMA-teacher pseudo-labels (confidence threshold rising from 0.8 to 0.95; SGD, 200 epochs); the MedSAM2 variant fine-tunes the image encoder and mask decoder with Dice + cross-entropy, prompt encoder frozen (AdamW, 100 epochs). Prognosis: stage I jointly trains the fusion backbone and survival head with a discrete-time NLL survival loss plus 0.1× orthogonality loss (20 epochs); stage II freezes the backbone, trains the portal-pressure head with an L2 loss on the pressure-gradient change, then the hepatic-encephalopathy head with NLL (20 epochs each; Adam, lr 2e-4, batch 1). |
 | **Training data** | MultiTIPS, a new public multi-center dataset from 3 Chinese centers: internal Nanfang Hospital cohort (n=306, 5-fold cross-validation; 32 with voxel-level labels) and external Guangzhou (n=27) + Guangxi (n=110) test cohorts. Each patient has four-phase CT, three-structure masks, clinical features and five outcomes (only the portal-venous phase is used); 3D-IRCADB is used only for segmentation pretraining<br>**443** patients · **3** centers · **137** external test patients |
@@ -293,7 +293,7 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Dual-information instance neural network (DIINN): WSI branch uses CLAM tissue segmentation, 256x256 tiles encoded by a pretrained ResNet50 (1,024-d) and a kNN (k=8) tile graph processed by three graph attention (GAT) layers, with multiple-instance aggregation over all WSIs of a patient; CT branch uses a Vision Transformer on 150x150 lesion ROIs (16x16 patches, 768-d embeddings); features are fused by concatenation (late fusion) |
 | **Pre-training** | end-to-end supervised, no separate pretraining<br>The two branches are trained jointly with a discrete-time survival loss (weighted negative log-likelihood plus uncensored-event loss), Adam, learning rate 2e-4, 100 epochs, no augmentation or early stopping. The ResNet50 tile encoder is pretrained; a frozen UNI encoder was compared in ablation. |
 | **Training data** | Retrospective multicenter cohort of completely resected stage I lung adenocarcinoma (five hospitals)<br>**1,078** patients · **512** training (512 CT, 1,104 WSI) · **402** validation set 1 (678 WSI) · **164** validation set 2 (245 WSI, four other centers) |
@@ -390,7 +390,7 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | ST-MEM transformer ECG encoder (12-lead, 10 s at 250 Hz) aligned to a frozen CMR teacher built on a masked self-supervised long-axis four-chamber cine-CMR encoder with a semantic MLP and phenotype head; the CMR branch is discarded after pretraining, so inference needs ECG only |
 | **Pre-training** | cross-modal teacher-student alignment, CMR-phenotype guided<br>Three steps: (1) train a CMR semantic teacher to predict 27 quantitative CMR phenotypes; (2) align the ECG encoder to the frozen teacher on UK Biobank with cosine semantic distillation, ECG-to-phenotype SmoothL1 regression and a phenotype-guided relational KL loss (weights 1.0 / 1.0 / 0.5); (3) adapt on Fuwai Central China Cardiovascular Hospital (FCCCH) pairs with semantic distillation only. The aligned ECG encoder is then fine-tuned end-to-end on FCCCH for binary cardiomyopathy detection and DCM/HCM/RCM classification. |
 | **Training data** | Paired ECG-CMR examinations from UK Biobank and FCCCH for pretraining; FCCCH ECGs with cardiomyopathy labels for fine-tuning; evaluated on 1,801,712 ECGs from seven sources<br>**45,241** paired ECG-CMR (UKB 41,128 + FCCCH 4,113) · **1,444** cardiomyopathy / **2,669** non-cardiomyopathy FCCCH patients |
@@ -422,13 +422,13 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Frozen UNI patch encoder over 20× non-overlapping tiles (CLAM tissue segmentation); attention-based MIL pooling feeding a Gaussian latent encoder (variational information bottleneck); a GMM-based probabilistic prototype module (K=16, EM soft assignment); pathway tokens from a learnable non-linear projection of 50 MSigDB Hallmark gene sets (4,241 genes); a 9-layer tri-branch transformer histology–genomics encoder with learnable fusion tokens; a joint-attention cross-modal fusion module over prototype and pathway tokens; a linear Cox risk head. |
 | **Pre-training** | VIB-derived prototype priors, Cox + contrastive fusion<br>Stage I trains a survival-supervised variational information bottleneck (NLL survival loss plus β·KL to a standard normal prior, β = 1e-4), then fits a K-component GMM to the training-set posterior means; these global context priors initialize the patch-level prototype GMM in place of the usual K-means. Stage II refines the prototypes and trains multimodal fusion with Cox negative partial log-likelihood plus a symmetric InfoNCE loss (learnable temperature) aligning each patient's pooled histology and genomic vectors. UNI is used as a pretrained feature extractor, with no further large-scale pretraining. AdamW with cosine decay, lr 1e-4, weight decay 1e-5, 50 epochs, batch 64. |
 | **Training data** | Five TCGA cohorts with site-stratified 5-fold cross-validation: BLCA (359), BRCA (868), LUAD (412), STAD (318), KIRC (340); RNA-seq from UCSC Xena (log RPM); auxiliary NSCLC subtyping trained on TCGA-NSCLC and tested zero-shot on CPTAC-NSCLC<br>**2,297** patients · **5** TCGA cohorts · **50** Hallmark pathways |
 | **Downstream tasks** | survival prediction, risk stratification, subtype classification<br>Survival risk prediction across five cancer types, Kaplan–Meier risk stratification with log-rank tests, NSCLC subtype classification with external CPTAC validation, and interpretability analyses (prototype–pathway association, integrated gradients, pathway ablation). |
 | **Modalities** | H&E whole-slide images, bulk RNA-seq gene expression (Hallmark pathway tokens) |
-| **Code** | Not found; no repository or weights link in the paper |
+| **Code** | — |
 | **License** | — |
 
 **Reported performance**
@@ -454,7 +454,7 @@ Click a model to expand its record.
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Reported as a CLIP-style vision encoder with mean pooling (a "medvtok-clip-meanpool" variant is referenced in the released usage code), producing a 1152-dimensional global feature, 256 spatial patch tokens, and a 48-dimensional continuous latent per input; architecture detail beyond this is not independently confirmed. |
 | **Pre-training** | Two components reported: "slice differential regularization," which enforces inter-slice anatomical coherence between 2D and 3D representations, and "multi-expert representation alignment," which aligns the tokenizer's representations against several existing medical expert encoders to inject clinical semantics while preserving modality-specific detail. Exact loss formulations are not independently confirmed from accessible sources. |
 | **Training data** | Reported as 28 million images and 70,000+ volumes spanning 9 medical imaging modalities; specific dataset names are not disclosed in accessible sources. |
@@ -483,13 +483,13 @@ Note: this is an unreviewed preprint (reported as accepted at NeurIPS 2026 per t
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
-| **Backbone** | Not disclosed in accessible sources |
+| **Parameters** | — |
+| **Backbone** | — |
 | **Pre-training** | Instruction tuning on echocardiography-instruction pairs, incorporating a chain-of-thought reasoning mechanism that grounds generated conclusions in visual evidence; further training stages are not disclosed in accessible sources. |
 | **Training data** | Echocardiography-instruction pairs derived from 46,358 examinations; external evaluation conducted across six international medical centers. |
 | **Downstream tasks** | Comprehensive echocardiographic interpretation across 33 cardiac conditions/findings (15 newly added), condition recognition, quantification, and co-generated echo reports. |
 | **Modalities** | echocardiography video/imaging, text (reports/instructions) |
-| **Code** | Not found; appears unreleased at the time of this preprint |
+| **Code** | — |
 | **License** | CC-BY-NC-SA-4.0 |
 
 **Reported performance**
@@ -573,13 +573,13 @@ Note: this is an unreviewed preprint. The corresponding author is reported to ha
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | A retrieval-augmented framework (BI-RADS-aware retrieval-augmented diagnosis, "B-RAD") that pairs an ultrasound image encoder with a cross-modal retrieval module over exemplar image-report pairs, using segmentation-guided attention for BI-RADS classification |
 | **Pre-training** | Learns image-report alignment from unpaired data by jointly minimizing cross-modal mismatch and ordinal BI-RADS prediction error, then uses the retrieved exemplars to support few-shot lesion detection at inference. |
 | **Training data** | Public breast ultrasound datasets (specific names not disclosed in accessible text); validated across 11 cohorts, 8,311 images, from 7 countries |
 | **Downstream tasks** | Biopsy-triage classification; BI-RADS category assessment; lesion localization. |
 | **Modalities** | breast ultrasound images, clinical reports (text) |
-| **Code** | Not found; no code or weights release confirmed |
+| **Code** | — |
 
 **Reported performance**
 
@@ -637,7 +637,7 @@ Note: this is an unreviewed preprint. The corresponding author is reported to ha
 | **Training data** | Approximately 189,000 whole slides from Mayo Clinic, spanning 42 organs and 829 diagnostic entities, with paired pathology reports; a separate fine-tuning cohort of 508 triple-negative breast cancer (TNBC) cases |
 | **Downstream tasks** | Zero-shot case-level diagnostic classification; fine-tuned histologic subtyping and stromal tumor-infiltrating-lymphocyte (TIL) grading in TNBC; diagnostic text retrieval; report/caption generation. |
 | **Modalities** | histopathology (composite whole-slide images), paired pathology report text |
-| **Code** | Not publicly available as of this preprint |
+| **Code** | — |
 
 **Reported performance**
 
@@ -668,8 +668,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Training data** | Tempus de-identified multimodal real-world oncology corpus, partitioned by patient-ID hash<br>**1,672,203** patients total · **1,045,011** for Stage I · **386,382** (109,938 with H&E) for Stage II · **92,567** with paired DNA+RNA for Stage III · 445,804 deaths observed · 704,273 patients with ≥1 intervention |
 | **Downstream tasks** | prognostic prediction, treatment-benefit ranking, mechanism discovery<br>Linear probing for overall survival, progression-free survival and treatment-response AUC across tumor × therapy strata; Cox-based (UV-Cox) treatment-benefit ranking and per-arm prognostic C-index across 11 comparative-treatment cohorts (breast, colorectal, NSCLC, renal-cell, prostate, pan-cancer); an evidence-grounded temporal-graph framework linking downstream model outputs to clinical/biological mechanisms. |
 | **Modalities** | EHR/clinical text (daily "episodes": diagnoses, labs, medications, notes), DNA + RNA sequencing, H&E whole-slide pathology images |
-| **Code** | Not found; built on Tempus's proprietary de-identified patient corpus, no code or weights release mentioned |
-| **Weights** | Not publicly released |
+| **Code** | — |
+| **Weights** | — |
 | **License** | CC-BY-NC-ND-4.0 (arXiv preprint) |
 
 **Reported performance**
@@ -756,14 +756,14 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Transformer encoder producing a shared health representation, queried by a cross-attention decoder at chosen time horizons |
 | **Pre-training** | N/A<br>Not built via self-supervised pretraining — the encoder-decoder is trained end-to-end via direct supervised disease-risk prediction across the full UK Biobank multimodal feature set, then evaluated zero-shot on disease chapters withheld from training. |
 | **Training data** | UK Biobank participant records; external validation on All of Us<br>**488,170** UK Biobank participants · **257,538** All of Us participants |
 | **Downstream tasks** | zero-shot risk prediction<br>Zero-shot disease-risk prediction across disease chapters not seen during training, benchmarked against demographic, disease-specific, multi-disease, and tabular foundation-model (XGBoost, TabPFN v3) baselines. |
 | **Modalities** | diagnostic/EHR history, medications, labs/biomarkers, physical measurements, lifestyle, environmental exposures, genetics |
 | **Code** | [github.com/RisQ-Lab/RisQ](https://github.com/RisQ-Lab/RisQ) (no pretrained weights released; using the pipeline requires a separate UK Biobank data-access agreement) |
-| **Weights** | Not released |
+| **Weights** | — |
 | **License** | MIT |
 
 **Reported performance**
@@ -823,14 +823,14 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Model** | No single model name stated |
-| **Parameters** | Not disclosed |
+| **Model** | — |
+| **Parameters** | — |
 | **Backbone** | A pan-cancer histopathology foundation model (Vision Transformer) for feature extraction, fused with structured clinical variables; exact fusion architecture not disclosed |
 | **Pre-training** | The histopathology Vision Transformer is self-supervised-pretrained on pan-cancer whole-slide images; resulting features are combined with clinical variables and trained/calibrated to predict recurrence and death (the specific downstream fusion/training method, e.g. Cox model vs. MLP, is not disclosed in accessible sources). |
 | **Training data** | 8,161 female breast cancer patients across 15 cohorts from 7 countries; 3,502 patients across 5 cohorts held out for evaluation only; a subset of 858 patients used for head-to-head comparison against Oncotype DX |
 | **Downstream tasks** | Prediction of breast cancer recurrence and death (disease-free interval as the primary endpoint), including performance within the triple-negative breast cancer (TNBC) subgroup. |
 | **Modalities** | H&E-stained whole-slide histopathology images, structured clinical variables |
-| **Code** | Not found; no repository or weights link located |
+| **Code** | — |
 
 **Reported performance**
 
@@ -852,14 +852,14 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Transformer (base configuration: 12 blocks, hidden size 768, 12 heads) |
 | **Pre-training** | masked modeling<br>Masking-and-reconstruction (temporal masked-event modeling) over structured EHR events and clinical notes spanning 28 modalities, learning a shared patient representation without task-specific labels. |
 | **Training data** | MGB-7M, a health-system-scale longitudinal EHR corpus<br>**7,155,044** patient records · **25,296,943,893** distinct medical events · 33 years · 17 institutions |
 | **Downstream tasks** | patient retrieval, disease onset, disease progression, treatment response, adverse events, hospital operations<br>322 downstream tasks: patient retrieval (61 cohorts), new disease onset (95 tasks), disease progression (78 tasks), treatment response (59 tasks), drug adverse events (17 tasks), hospital operations endpoints (12 tasks). |
 | **Modalities** | diagnoses (ICD-10), medications (RxNorm), labs (LOINC), vitals/flowsheets, clinical notes, pathology images (28 modalities total) |
 | **Code** | Not released; the paper says code will be made available for academic research upon publication (no URL given) |
-| **Weights** | Not released |
+| **Weights** | — |
 
 **Reported performance**
 
@@ -883,7 +883,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | ViLT-style transformer encoder with multi-head self-attention blocks interleaved with Missing-Aware Modality Alignment (MAMA) adapters (learnable modality-alignment and missing-aware prompts, length 16, with masked attention); image branch is a 3D ResNet-34 patch encoder plus a learned texture encoder (K=8 codewords) on the cropped 3D liver (384x256x64, 512-d embeddings); numerical features are linearly projected; ordinal-regression and distillation tokens feed three linear heads (steatosis, fibrosis, distillation) |
 | **Pre-training** | supervised two-stage, ordinal regression + curated distillation<br>No self-supervised pretraining. Stage 1 trains the backbone on modality-complete biopsy-labelled (gold-standard) cases with ordinal-regression heads for steatosis and fibrosis. Stage 2 freezes the self-attention blocks and trains only the MAMA adapters on complete and incomplete cases, while a distillation head learns from radiology-report labels only when an ensemble of the stage-1 models agrees with the report (KL loss, λ=0.5). Adam, lr 1e-4, batch size 60, four V100 GPUs. |
 | **Training data** | Shengjing Hospital (SHCMU) development cohort, 2008–2021: biopsy-graded gold-standard subset plus radiology-report-graded subset<br>**968** histology-confirmed cases · **1,103** radiology-confirmed cases · **660** histology validation (191 internal, 347 external, 122 CECT) · **375** MRI-PDFF validation · **18,504** real-world NCCT patients · **1,192** risk-stratification cohort |
@@ -980,15 +980,15 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Per-modality foundation-model encoders (CONCH for clinical-text prompts, scFoundation for transcriptomics, UNI for WSI patches) combined through a dual-path cross-attention fusion module (clinical–pathology and genomic–pathology) |
 | **Pre-training** | frozen foundation encoders, supervised fusion<br>The three per-modality encoders are used frozen from their own external pretraining (CONCH, scFoundation, UNI); only the dual cross-attention fusion module is trained, via a supervised survival loss on labeled TCGA cohorts — this paper performs no new self-supervised pretraining of its own. |
 | **Training data** | TCGA cohorts, 5-fold cross-validation<br>TCGA-LIHC (n=354) · TCGA-BRCA (n=1,035) · TCGA-COADREAD (n=298) |
 | **Downstream tasks** | survival prediction<br>Pan-cancer prognosis/survival prediction across three cancer types. |
 | **Modalities** | histopathology (WSI), bulk transcriptomics, clinical data (converted to text prompts) |
 | **Code** | [github.com/Houjiaxin123/SurvPGC](https://github.com/Houjiaxin123/SurvPGC) (no pretrained-weight download found; only a Baidu Pan link for visualization outputs) |
-| **Weights** | Not released |
-| **License** | None stated (no LICENSE file in the repository) |
+| **Weights** | — |
+| **License** | — |
 
 **Reported performance**
 
@@ -1010,7 +1010,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Diffusion model conditioned on patch-level whole-slide-image embeddings, built on the UNI pathology foundation-model encoder with an MCAT-style co-attention framework linking synthesized transcriptomic features back to spatial WSI regions |
 | **Pre-training** | Diffusion-based generative training, conditioned on histopathology patch embeddings, to synthesize gene-expression values across biologically meaningful gene groups — a one-directional generation (histopathology to transcriptomics), not a bidirectional alignment; the pipeline adds conformal prediction for uncertainty/coverage guarantees on the generated expression values. |
 | **Training data** | Public multimodal cancer cohorts spanning four cancer types<br>TCGA-GBM (glioblastoma) · TCGA-LGG (low-grade glioma) · TCGA-KIRC (renal) · CPTAC (uterine, breast) — exact patient/slide counts not disclosed in accessible sources |
@@ -1043,7 +1043,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | ViT for imaging, BERT-style encoder for clinical/molecular data, modality-specific adaptors, cross-attention fusion, Weibull accelerated-failure-time survival head |
 | **Pre-training** | self-supervised (imaging), frozen (clinical)<br>The ViT imaging encoder is self-supervised-pretrained on the internal development-cohort MRI volumes; the BERT-style clinical/molecular encoder is kept frozen; only the cross-attention fusion module and survival head are trained on labeled outcomes. |
 | **Training data** | Internal and multi-institutional external glioma cohorts<br>**1,944** patients total: 713 internal dev · 178 internal val · 84 external (SNUH) · 470 (UCSF) · 499 (UPenn) |
@@ -1074,7 +1074,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | mp-MRI foundation encoder pretrained with BYOL-style contrastive learning (CNN for 2D slices, ViT for multi-sequence input), feeding a multi-input vision transformer under multiple supervision (MIMSViT): three parallel MobileNet_v3 CNNs for T2WI, DWI and ADC, two multiple-instance-learning networks (T2 and fusion) and a ViT predictor with FusionViT and T2ViT branches; outputs probabilities for benign and GGG1–5 |
 | **Pre-training** | self-supervised contrastive (BYOL), multi-level supervised<br>The mp-MRI encoder is pretrained with BYOL on MRI only, randomly masking DWI and/or ADC (zero-filled) so the model tolerates missing sequences; 113,813 original samples augmented to 1,138,130 (1,296,950 paired images in total). MIMSViT is then trained end-to-end with a joint multi-level loss (cross-entropy on every branch plus T2-vs-fusion consistency) on biopsy and radical-prostatectomy pathology labels, prioritising RP labels; Adam, lr 1e-3, batch 16, dropout 0.5, >160,000 iterations. Pathology is the supervision target, not a model input. |
 | **Training data** | Peking University Third Hospital training set; validation on seven external Chinese test sets, the public PI-CAI set and a prospective cohort<br>**5,747** patients · **1,636** training (1,448 needle biopsy, 876 RP) · **986** PI-CAI · **100** prospective · **1,296,950** paired images |
@@ -1082,7 +1082,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Modalities** | multiparametric MRI (T2WI required; DWI and ADC optional) as input; biopsy and RP histopathology grades as supervision labels |
 | **Code** | [github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer](https://github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer) |
 | **Weights** | [T2/ADC/DWI extractor weights](https://github.com/StandWisdom/MRI-based-Predicted-Transformer-for-Prostate-cancer/tree/main/pretrained_weights) in the repository; the fusion model (vit_fusion.pth) via a Baidu Netdisk link listed there |
-| **License** | None stated (no LICENSE file in the repository) |
+| **License** | — |
 
 **Reported performance**
 
@@ -1108,7 +1108,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Virchow2 (ViT) patch features aggregated via attention-guided multiple-instance learning (AMIL), fused with clinical data through a cross-attention transformer and a mixture-of-experts cancer-aware router |
 | **Pre-training** | self-supervised (patch encoder), weakly supervised (fusion)<br>The Virchow2 patch encoder is used via its own externally pretrained self-supervised weights, frozen; PROGPath's own AMIL fusion module and MoE router are trained via a weakly supervised survival loss using only slide-level outcome labels, with no patch-level annotation. |
 | **Training data** | TCGA plus a large external validation panel<br>**7,999** WSIs / **6,670** patients (TCGA, 15 cancer types) · external: **7,374** WSIs / **4,441** patients across 17 cohorts |
@@ -1139,8 +1139,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Model** | No single model name stated |
-| **Parameters** | Not disclosed |
+| **Model** | — |
+| **Parameters** | — |
 | **Backbone** | Transformer with attention-based fusion and random feature masking for missing modalities; Swin UNETR for structural-MRI feature extraction |
 | **Pre-training** | supervised, two-stage<br>Stage 1 classifies amyloid-β / meta-tau PET-positivity directly from demographics, medical history, medications, fluid biomarkers, neuropsychological scores and structural MRI; stage 2 predicts regional tau status. Random feature masking during training lets the model handle missing modalities at inference. |
 | **Training data** | 7 cohorts spanning training and external test sets<br>**12,185** patients (NACC, OASIS3, A4, AIBL, FHS for training; ADNI, HABS, NACC-subset for testing) |
@@ -1179,7 +1179,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 | **Downstream tasks** | EGFR mutation prediction, survival prediction |
 | **Modalities** | CT images, free-text chief complaints, laboratory results, demographics |
 | **Code** | [github.com/YuxingLu613/LUCID](https://github.com/YuxingLu613/LUCID) (README is a stub; data available on reasonable request only) |
-| **Weights** | Not released |
+| **Weights** | — |
 | **License** | None stated in the repository (the Zenodo code snapshot is tagged CC-BY-4.0, likely the default) |
 
 **Reported performance**
@@ -1233,15 +1233,15 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | 3D-ResNet50 for CT, ResNet50 with attention-based multiple-instance learning for WSI |
 | **Pre-training** | supervised (ImageNet), supervised fusion<br>Both ResNet50 branches are ImageNet-pretrained (standard supervised image classification, not self-supervised); the CT+WSI fusion head is then trained end-to-end via a supervised overall-survival / disease-free-survival loss on the labeled HNSCC cohort. |
 | **Training data** | Multi-center China cohort plus a public external set<br>**1,087** HNSCC patients (multi-center China) · **56** patients (TCIA, external) |
 | **Downstream tasks** | survival prediction, radiotherapy benefit stratification |
 | **Modalities** | contrast-enhanced CT, histopathology (WSI), clinical features |
 | **Code** | [github.com/yyyhd/MDLM](https://github.com/yyyhd/MDLM) (bare repo, no README/documentation as of check; no weights found) |
-| **Weights** | Not released |
-| **License** | None stated (no LICENSE file in the repository) |
+| **Weights** | — |
+| **License** | — |
 
 **Reported performance**
 
@@ -1264,7 +1264,7 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | CTransPath (Swin Transformer) tile encoder plus a fine-tuned PathologyBERT text encoder, combined via tensor fusion into a transformer regression head |
 | **Pre-training** | self-supervised (tiles), supervised regression<br>The CTransPath tile encoder is used via its own externally self-supervised pretraining; Orpheus's own tensor-fusion and regression head are trained supervised, directly regressing the Oncotype DX Recurrence Score from paired WSI tiles and synoptic pathology-report text. |
 | **Training data** | Three-institution cohort with two external validation sets<br>**6,172–6,203** cases across 3 institutions · external: **452** and **575** cases |
@@ -1294,8 +1294,8 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Model** | No single model name stated |
-| **Parameters** | Not disclosed |
+| **Model** | — |
+| **Parameters** | — |
 | **Backbone** | Multi-view CNN (ResNet18) with intermediate feature fusion; nnU-Net for tumor segmentation |
 | **Pre-training** | supervised, segmentation pretraining<br>The nnU-Net segmentation stage is pretrained supervised on the public KiTS renal-tumor segmentation dataset; the downstream malignancy and aggressiveness CNN classifiers are then trained supervised end-to-end on labeled CT–pathology–outcome triples, with no self-supervised or foundation-model-style pretraining. |
 | **Training data** | Pre-operative CT cohort linked to pathology and outcome<br>**13,261** CT volumes · **4,557** patients |
@@ -1326,15 +1326,15 @@ Note: this is an unreviewed preprint. Unlike other preprints already in this cat
 
 | | |
 | --- | --- |
-| **Parameters** | Not disclosed |
+| **Parameters** | — |
 | **Backbone** | Transformer-based multimodal fusion; MnasNet for CT feature extraction |
 | **Pre-training** | supervised, pretrained segmentation preprocessing<br>A pretrained lesion-segmentation model preprocesses the CT scans; the MnasNet CT encoder and transformer fusion model are then trained supervised end-to-end against treatment-response labels, with no self-supervised pretraining stage of their own. |
 | **Training data** | Two treatment cohorts plus external validation<br>**429** HER2+ gastric cancer patients (2 cohorts) · **39** patients (external validation) |
 | **Downstream tasks** | treatment response prediction, PFS/OS risk stratification |
 | **Modalities** | CT (lesion-annotated), histopathology (HER2 IHC score), clinical/radiology/pathology reports |
 | **Code** | [github.com/czifan/MuMo](https://github.com/czifan/MuMo) (bare repo, no README/documentation as of check; no weights found) |
-| **Weights** | Not released |
-| **License** | None stated (no LICENSE file in the repository) |
+| **Weights** | — |
+| **License** | — |
 
 **Reported performance**
 
